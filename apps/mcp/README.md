@@ -67,11 +67,11 @@ walls and tell me the time and grams."
 | `sliced_picture` | A picture of the sliced toolpaths like the Preview tab: by line type, filament, speed, layer height, line width, flow, layer time, fan or temperature; some layers only, line types left out; iso, top or front |
 | `slice` | Writes the G-code (with plate pictures) for one plate or every plate; returns time, grams and metres per slot, layers, warnings |
 | `layer_change` | A pause, filament change, colour change (M600) or custom G-code at the start of a layer, like the site's layer slider; or removes one |
-| `save_project` | Writes a 3MF that the site and desktop OrcaSlicer open |
+| `save_project` | Writes a 3MF that the site and desktop OrcaSlicer open; with no path, saves the changes back into the 3MF project that was opened |
 | `move_object`, `set_copies`, `remove_object`, `arrange_plate`, `auto_orient` | Move (also to another or a new plate), turn, scale, copy, arrange (with desktop's Arrange options), orient |
 | `sign_in`, `account`, `sign_out` | Connects your Cloud Slicer account: you open the link it gives (signed in on the site), check the code and tap Connect |
 | `online_projects`, `open_online_project` | Your online projects (the site's Online projects window, files in your Google Drive): list them, open one |
-| `save_online_project` | Saves what is open over the online project it came from, or as a new one; asks you first, every time |
+| `save_online_project` | Saves what is open over the online project it came from, over another existing one you name (replacing what was in it), or as a new one; asks you first, every time |
 | `project_history` | An online project's print history; plates sent from Claude go into it, as from the site |
 | `printers`, `printer_status`, `printer_files` | Your printers from the site's Device tab: how each is doing, its filaments, its files |
 | `printer_camera` | A still picture from each of a printer's cameras (is the plate clear? how is the print going?) |

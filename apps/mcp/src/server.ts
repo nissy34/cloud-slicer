@@ -61,6 +61,8 @@ const server = new McpServer(
       'Slices 3D models for 3D printers on this computer with Cloud Slicer (OrcaSlicer). ' +
       'Typical order: open_model, then choose_presets (printer, process, filaments) and change_settings if asked, then slice. ' +
       'Settings use OrcaSlicer option keys (find_settings looks them up). Object numbers come from model_info. ' +
+      'To change a saved project: open it (open_online_project, or open_model with its .3mf), change it (open_model with add, remove_object, choose_presets, change_settings, ...), ' +
+      'then save it back (save_online_project, or save_project with no path). save_online_project with project puts what is open into another existing online project. ' +
       'Slicing needs no account. sign_in connects the person\'s Cloud Slicer account: give them the link and code it returns, then check with account.',
   },
 );
@@ -171,12 +173,21 @@ server.registerTool(
     run(async () => {
       const file = content === undefined ? path : fromChat(content, name, base64);
       if (!file) throw new Error('Give the path of a file on this computer, or the content and name of one made in the chat.');
+      const left = add ? null : projects.current;
       const { notes } = await slicer.open(file, { add, engine });
-      // A file from this computer: what is open is no longer the online project (added to one, it still is).
-      if (!add) projects.current = null;
+      if (!add) {
+        // A file from this computer: what is open is no longer the online project (added to one, it still is).
+        projects.current = null;
+        // A 3MF project from this computer: save_project with no path saves the changes back into it.
+        localProject = extname(file).toLowerCase() === '.3mf' ? file : null;
+        if (left) notes.push(`The online project "${left.name}" is no longer open here. To put this into it, save_online_project with project "${left.name}"; to add to it instead, open it again and use open_model with add.`);
+      }
       return { ...summary(slicer.model), ...(content !== undefined && { savedAs: file }), presets: presets(), ...(notes.length && { notes }) };
     }),
 );
+
+/** The 3MF project from this computer that is open (not added to another model), or null: where save_project saves by default. */
+let localProject: string | null = null;
 
 /** Where models made in the chat are written, so the engine (which reads files) can open them; the G-code goes beside them. */
 const chatDir = join(homedir(), 'Cloud Slicer', 'From the chat');
@@ -526,10 +537,19 @@ server.registerTool(
   'save_project',
   {
     title: 'Save project',
-    description: 'Saves the model with its presets and changed settings as a 3MF project that Cloud Slicer and desktop OrcaSlicer open.',
-    inputSchema: { path: z.string().describe('Full path of the .3mf to write') },
+    description:
+      'Saves the model with its presets and changed settings as a 3MF project that Cloud Slicer and desktop OrcaSlicer open. ' +
+      'Without path it saves the changes back into the 3MF project opened from this computer.',
+    inputSchema: { path: z.string().optional().describe('Full path of the .3mf to write; default the 3MF project that was opened') },
   },
-  ({ path }) => run(async () => ({ saved: await slicer.save(path) })),
+  ({ path }) =>
+    run(async () => {
+      const file = path ?? localProject;
+      if (!file) throw new Error('Give the full path of the .3mf to write (no 3MF project from this computer is open).');
+      const saved = await slicer.save(file);
+      if (!path) return { saved, updated: true };
+      return { saved };
+    }),
 );
 
 const copyArgs = {
@@ -753,12 +773,14 @@ server.registerTool(
     title: 'Open an online project',
     description:
       'Opens one of the person\'s online projects (name from online_projects) from their Google Drive, with its presets and settings. ' +
-      'Like opening it on another computer: a site tab with it open only views it from then on. Needs sign_in.',
+      'Like opening it on another computer: a site tab with it open only views it from then on. ' +
+      'To update it: change it here (open_model with add puts more models in, remove_object takes them out, choose_presets, change_settings, set_filament...), then save_online_project. Needs sign_in.',
     inputSchema: { project: z.string().describe('Project name from online_projects') },
   },
   ({ project }) =>
     run(async () => {
       const { notes } = await projects.open(project);
+      localProject = null;
       return { project: projects.current?.name, ...summary(slicer.model), presets: presets(), ...(notes.length && { notes }) };
     }),
 );
@@ -768,15 +790,17 @@ server.registerTool(
   {
     title: 'Save to online projects',
     description:
-      'Saves what is open to the person\'s online projects, in their Google Drive: over the online project it was opened from, or (asNew, or a file from this computer) as a new one with name. ' +
-      'Asks the person first, every time. Refused when the project was changed elsewhere since it was opened. Needs sign_in.',
+      'Saves what is open to the person\'s online projects, in their Google Drive: over the online project it was opened from; ' +
+      'with project, over another existing online project (what was in it is replaced by what is open, e.g. a model from this computer or the chat); or (asNew, or a file from this computer) as a new one with name. ' +
+      'name with an existing project renames it too. Asks the person first, every time. Refused when the project was changed elsewhere since it was opened. Needs sign_in.',
     inputSchema: {
-      name: z.string().optional().describe('Name for a new project (default: the open project\'s name)'),
+      name: z.string().optional().describe('Name for a new project, or a new name for the one saved over (default: its own name)'),
+      project: z.string().optional().describe('An existing online project (name from online_projects) to save over, when it is not the one open'),
       asNew: z.boolean().optional().describe('Save as a new project even when an online project is open'),
       confirm: confirmArg,
     },
   },
-  ({ name, asNew, confirm }) => run(() => projects.save({ name, asNew }, asker('save_online_project', { name, asNew }, confirm))),
+  ({ name, project, asNew, confirm }) => run(() => projects.save({ name, project, asNew }, asker('save_online_project', { name, project, asNew }, confirm))),
 );
 
 server.registerTool(
