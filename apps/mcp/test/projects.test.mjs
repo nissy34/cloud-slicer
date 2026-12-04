@@ -307,6 +307,58 @@ test('a file from this computer is not an online project: saving it needs a name
   assert.match((await tool(client, 'project_history')).error, /Say which project/);
 });
 
+test('updates an existing online project with what is open: a model from this computer goes into "Dual cube"', async () => {
+  await tool(client, 'open_online_project', { project: 'Dual cube' });
+  // Leaving the online project says how to put the new model into it.
+  const opened = await tool(client, 'open_model', { path: resolve(fixtures, 'tetrahedron.stl') });
+  assert.match(opened.notes.join(' '), /The online project "Dual cube" is no longer open here\. To put this into it, save_online_project with project "Dual cube"/);
+  takenBy.length = 0;
+  const before = { uploads: uploads.size, puts: puts.length };
+  answer = 'decline';
+  const no = await tool(client, 'save_online_project', { project: 'dual cube' });
+  assert.equal(no.saved, false);
+  assert.match(prompts.at(-1), /Replace what is in the online project "Dual cube" with what is open here \(tetrahedron\.stl\)\? It goes to your Google Drive/);
+  assert.deepEqual({ uploads: uploads.size, puts: puts.length }, before, 'nothing went to the Drive or the site');
+  assert.equal(takenBy.length, 0, 'not taken over before the yes');
+
+  answer = 'accept';
+  const version = projects.get('proj-cube').version;
+  const yes = await tool(client, 'save_online_project', { project: 'Dual cube' });
+  assert.deepEqual(yes, { saved: true, project: 'Dual cube', version: version + 1 });
+  assert.equal(takenBy.at(-1).id, 'proj-cube', 'this computer edits it from now on');
+  const put = puts.at(-1);
+  assert.deepEqual({ id: put.id, name: put.name, baseVersion: put.baseVersion }, { id: 'proj-cube', name: 'Dual cube', baseVersion: String(version) });
+  // It is now the open project: a plain save goes over it again, and a name renames it.
+  const { projects: list } = await tool(client, 'online_projects');
+  assert.equal(list.find((p) => p.name === 'Dual cube').openHere, true);
+  const renamed = await tool(client, 'save_online_project', { name: 'Dual cube v2' });
+  assert.match(prompts.at(-1), /Save the changes over the online project "Dual cube" and rename it "Dual cube v2"\?/);
+  assert.deepEqual({ saved: renamed.saved, project: renamed.project, id: puts.at(-1).id }, { saved: true, project: 'Dual cube v2', id: 'proj-cube' });
+
+  // Only an existing project, and not with asNew.
+  assert.match((await tool(client, 'save_online_project', { project: 'nothing like it' })).error, /No online project called "nothing like it"/);
+  assert.match((await tool(client, 'save_online_project', { project: 'Dual cube v2', asNew: true })).error, /either project/);
+});
+
+test('a 3MF project from this computer: save_project with no path saves the changes back into it', async () => {
+  const file = join(dir, 'local.3mf');
+  await tool(client, 'open_model', { path: resolve(fixtures, 'tetrahedron.stl') });
+  assert.match((await tool(client, 'save_project')).error, /Give the full path of the \.3mf/, 'an STL is not a project to save into');
+  await tool(client, 'save_project', { path: file });
+  const first = readFileSync(file);
+  await tool(client, 'open_model', { path: file });
+  await tool(client, 'set_copies', { object: 0, count: 2 });
+  const saved = await tool(client, 'save_project');
+  assert.deepEqual(saved, { saved: file, updated: true });
+  assert.ok(!readFileSync(file).equals(first), 'the file changed');
+  const reopened = await tool(client, 'open_model', { path: file });
+  assert.equal(reopened.objects[0].copies.length, 2, 'with the change');
+  // Added to another model, the 3MF is not what is open.
+  await tool(client, 'open_model', { path: resolve(fixtures, 'tetrahedron.stl') });
+  await tool(client, 'open_model', { path: file, add: true });
+  assert.match((await tool(client, 'save_project')).error, /Give the full path/);
+});
+
 test('an app that cannot ask on screen asks in the chat, with a one-time code', async () => {
   await tool(plain, 'open_online_project', { project: 'Dual cube copy' });
   const before = uploads.size;

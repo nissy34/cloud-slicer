@@ -8,7 +8,7 @@
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, hostname, tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import type { OnlineProject, ProjectList } from '../../web/src/account/api';
 import { downloadFromDrive, setDriveKeySource, uploadToDrive } from '../../web/src/account/drive';
 import { newProjectId, projectFileName } from '../../web/src/lib/projects';
@@ -113,15 +113,32 @@ export class OnlineProjects {
 
   /**
    * Saves what is open to the online projects: over the project it came from (refused when it
-   * changed on the site meanwhile), or as a new one. `confirm` asks the person first.
+   * changed on the site meanwhile), over another one the person names (`project`: what is in it
+   * is replaced), or as a new one. `confirm` asks the person first.
    */
-  async save(opts: { name?: string; asNew?: boolean }, confirm: (what: string) => Promise<boolean>) {
+  async save(opts: { name?: string; asNew?: boolean; project?: string }, confirm: (what: string) => Promise<boolean>) {
     if (!this.slicer.model) throw new Error('Open a model first.');
-    const over = opts.asNew ? null : this.current;
+    if (opts.project !== undefined && opts.asNew) throw new Error('Give either project (save over it) or asNew, not both.');
+    let over = opts.asNew ? null : this.current;
+    let what = '';
+    if (opts.project !== undefined) {
+      const p = await this.find(opts.project);
+      if (p.id !== this.current?.id) {
+        // Another online project than the one open here: its newest version, so the save goes
+        // over exactly what the person was asked about (a save on the site meanwhile refuses it).
+        over = { id: p.id, name: p.name, version: p.version };
+        const shown = this.slicer.model.fileName || (this.slicer.modelFile ? basename(this.slicer.modelFile) : 'the open model');
+        what = `Replace what is in the online project "${p.name}" with what is open here (${shown})`;
+      } else over = this.current;
+    }
     const name = (opts.name ?? over?.name ?? '').trim();
-    if (!name) throw new Error('Give the project a name.');
-    const what = over ? `Save the changes over the online project "${over.name}"` : `Save this as a new online project "${name}"`;
+    if (!name) throw new Error('Give the project a name, or say which online project to save over (project).');
+    what ||= over ? `Save the changes over the online project "${over.name}"` : `Save this as a new online project "${name}"`;
+    if (over && name !== over.name) what += ` and rename it "${name}"`;
     if (!(await confirm(`${what}? It goes to your Google Drive (Cloud Slicer folder).`))) return { saved: false, note: 'The person said no; nothing was saved.' };
+    // Saving over one opened elsewhere: this computer edits it from now on, as open_online_project does.
+    if (over && over.id !== this.current?.id)
+      await this.account.api(`/projects/${encodeURIComponent(over.id)}/device`, { method: 'POST', body: JSON.stringify({ device: DEVICE.id, deviceName: DEVICE.name }) }).catch(() => {});
     const file = join(this.dir, `save-${Date.now()}.3mf`);
     await this.slicer.save(file);
     const bytes = readFileSync(file);

@@ -222,7 +222,7 @@ passes through Cloud Slicer. The site keeps the list, versions and print history
 |---|---|---|
 | `online_projects` | The list, newest first: when changed, plates, printed plates, which device is editing it | |
 | `open_online_project` | Takes the project over (`POST /api/projects/<id>/device`, device `AI app`, an id made from this computer) and opens its 3MF from Drive; a site tab with it open only views it from then on, as when it opens on another computer | |
-| `save_online_project` | Saves over the project it came from (`baseVersion`: refused with "changed or opened elsewhere" when the site has a newer one) or, with `asNew` or for a file from this computer, as a new one; then the list picture | yes, every time (it writes to their Drive) |
+| `save_online_project` | Saves over the project it came from (`baseVersion`: refused with "changed or opened elsewhere" when the site has a newer one); with `project`, over another existing one (takes it over after the yes, `baseVersion` = its newest version, so what was in it is replaced by what is open); with `asNew` or for a file from this computer, as a new one; `name` on an existing one renames it; then the list picture | yes, every time (it writes to their Drive) |
 | `project_history` | The project's print history, newest first | |
 
 - **Print history**: a slice of an open online project's plate keeps that plate's
@@ -232,8 +232,14 @@ passes through Cloud Slicer. The site keeps the list, versions and print history
   is, as from the site) and the send makes a record (`uploaded`, or `sent` when it
   started), as the page's `onFileSent` does. The bridge and the Device tab then follow
   the print and write how it ended. A send of any other file makes no record.
+- **Updating a project**: open it (`open_online_project`), change it (`open_model` with
+  `add` puts models in, `remove_object` takes them out, presets, settings, filaments), then
+  `save_online_project`. The server's instructions spell this out, so the AI app finds it.
 - `open_model` (not `add`) leaves the online project: what is open is then a file from
-  this computer.
+  this computer, and the answer says how to put it into the project left
+  (`save_online_project` with `project`).
+- A 3MF project opened from this computer (not added): `save_project` with no `path`
+  saves the changes back into that file.
 - `CLOUD_SLICER_GOOGLE` points the Drive calls at a stand-in (tests only, like
   `CLOUD_SLICER_SITE`).
 
