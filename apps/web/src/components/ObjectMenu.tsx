@@ -180,8 +180,8 @@ function MenuCard() {
             <button type="button" className="ghost" onClick={() => setForm(null)}>
               {t('objectMenu.back')}
             </button>
-            <button type="button" className="ghost" title="As many instances as fit on the plate" onClick={run(() => s.fillPlate(o, i))}>
-              Fill plate
+            <button type="button" className="ghost" title={t('objectMenu.fillPlateTip')} onClick={run(() => s.fillPlate(o, i))}>
+              {t('objectMenu.fillPlate')}
             </button>
             <button type="submit" className="primary">
               {t('objectMenu.clone')}

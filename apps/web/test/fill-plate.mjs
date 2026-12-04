@@ -73,6 +73,14 @@ async function run(page, name, viaForm) {
   await box.pressSequentially('7');
   if ((await box.inputValue()) !== '7') fail(`${name}: typing 7 in the emptied box gave "${await box.inputValue()}"`);
   else console.log(`${name}: the box can be emptied and takes 7`);
+  // The form fits its buttons: no sideways scrollbar, Clone not cut off at the edge.
+  const fit = await menu.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const clone = [...el.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Clone').getBoundingClientRect();
+    return { scroll: el.scrollWidth - el.clientWidth, inside: clone.right <= box.right && clone.left >= box.left };
+  });
+  if (fit.scroll > 0 || !fit.inside) fail(`${name}: the Clone form is wider than its menu (${fit.scroll}px sideways scroll, Clone inside: ${fit.inside})`);
+  else console.log(`${name}: the Clone form fits its menu`);
   if (shots) await page.screenshot({ path: join(shots, `${name}-clone-form.png`) });
   if (viaForm) await menu.getByRole('button', { name: 'Fill plate' }).click();
   else {
