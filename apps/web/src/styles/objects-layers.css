@@ -60,8 +60,15 @@
   align-items: center;
   gap: 6px;
 }
+/* A form (Clone, Rename, Instances...) grows the menu to fit its buttons, up to the
+   menu's max width; past that the buttons wrap. Never a sideways scrollbar. */
+.object-menu:has(> .menu-form) {
+  width: max-content;
+  min-width: 210px;
+}
 .object-menu .menu-form-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 6px;
 }
