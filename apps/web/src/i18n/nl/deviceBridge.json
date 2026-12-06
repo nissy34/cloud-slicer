@@ -22,7 +22,7 @@
     "startsMac": "wanneer u zich aanmeldt op de Mac",
     "startsLinux": "wanneer de computer start",
     "offlinePrinter": "De bridge draait op de printer zelf en antwoordt niet. Controleer of de printer aanstaat en online is; de bridge start ermee. Deze pagina verbindt vanzelf opnieuw.",
-    "offlinePrinterMore": "Nog steeds offline? Herstart de printer. Een Snapmaker U1 verliest de bridge bij een firmware-update: maak via SSH verbinding en plak de installatieregel uit Een printer toevoegen, Op de printer, opnieuw.",
+    "offlinePrinterMore": "Nog steeds offline? Herstart de printer. Een Snapmaker U1 verliest de bridge bij een firmware-update: maak via SSH verbinding en plak deze regel opnieuw. Er is geen installatiecode nodig: de bridge bewaart zijn instellingen op de printer.",
     "notRunningOn": "De bridge draait niet op zijn {{computer}}.",
     "onWindowsPc": "Windows-pc",
     "onMac": "Mac",

@@ -98,7 +98,9 @@ printers with their API keys.
   starts the bridge's `S99` script from the firmware's own `S99input-event-daemon`,
   kept as `S99input-event-daemon.before-<service>` and run first
   (`printer_boot.go`, like HelixScreen). Remove bridge puts that script back and
-  leaves `/oem/.debug` on, since other add-ons rely on it.
+  leaves `/oem/.debug` on, since other add-ons rely on it. When a bridge on a printer
+  is offline, the Device tab shows that install line (no setup code) with a Copy
+  button (`BridgeOffline` in `BridgeSetup.tsx`).
 
 ## Why
 

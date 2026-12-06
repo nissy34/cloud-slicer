@@ -22,7 +22,7 @@
     "startsMac": "Mac에 로그인할 때",
     "startsLinux": "컴퓨터가 시작될 때",
     "offlinePrinter": "bridge가 프린터에서 실행되는데 응답하지 않습니다. 프린터가 켜져 있고 온라인인지 확인하세요. bridge는 프린터와 함께 시작됩니다. 이 페이지는 자동으로 다시 연결됩니다.",
-    "offlinePrinterMore": "계속 오프라인인가요? 프린터를 다시 시작하세요. Snapmaker U1은 펌웨어를 업데이트하면 bridge가 사라집니다. SSH로 접속해 프린터 추가, 프린터에서 항목의 설치 명령을 다시 붙여넣으세요.",
+    "offlinePrinterMore": "계속 오프라인인가요? 프린터를 다시 시작하세요. Snapmaker U1은 펌웨어를 업데이트하면 bridge가 사라집니다. SSH로 접속해 이 명령을 다시 붙여넣으세요. bridge 설정이 프린터에 남아 있으므로 설정 코드는 필요 없습니다.",
     "notRunningOn": "{{computer}}에서 bridge가 실행되고 있지 않습니다.",
     "onWindowsPc": "Windows PC",
     "onMac": "Mac",

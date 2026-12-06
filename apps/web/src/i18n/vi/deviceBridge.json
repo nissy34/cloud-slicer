@@ -22,7 +22,7 @@
     "startsMac": "khi bạn đăng nhập Mac",
     "startsLinux": "khi máy tính khởi động",
     "offlinePrinter": "Bridge chạy ngay trên máy in và không phản hồi. Hãy kiểm tra máy in đã bật và có mạng; bridge khởi động cùng nó. Trang này tự kết nối lại.",
-    "offlinePrinterMore": "Vẫn ngoại tuyến? Hãy khởi động lại máy in. Snapmaker U1 mất bridge sau khi cập nhật firmware: hãy kết nối qua SSH và dán lại dòng cài đặt từ Thêm máy in, Trên máy in.",
+    "offlinePrinterMore": "Vẫn ngoại tuyến? Hãy khởi động lại máy in. Snapmaker U1 mất bridge sau khi cập nhật firmware: hãy kết nối qua SSH và dán lại dòng này. Không cần mã thiết lập, vì bridge giữ cài đặt trên máy in.",
     "notRunningOn": "Bridge không chạy trên {{computer}} của nó.",
     "onWindowsPc": "máy tính Windows",
     "onMac": "Mac",

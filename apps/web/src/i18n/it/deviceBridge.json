@@ -22,7 +22,7 @@
     "startsMac": "quando accedi al Mac",
     "startsLinux": "quando il computer si avvia",
     "offlinePrinter": "Il bridge gira sulla stampante stessa e non risponde. Controlla che la stampante sia accesa e online; il bridge parte con essa. Questa pagina si riconnette da sola.",
-    "offlinePrinterMore": "Ancora offline? Riavvia la stampante. Una Snapmaker U1 perde il bridge con un aggiornamento del firmware: collegati via SSH e incolla di nuovo la riga di installazione da Aggiungi una stampante, Sulla stampante.",
+    "offlinePrinterMore": "Ancora offline? Riavvia la stampante. Una Snapmaker U1 perde il bridge con un aggiornamento del firmware: collegati via SSH e incolla di nuovo questa riga. Non serve un codice di configurazione: il bridge conserva le sue impostazioni sulla stampante.",
     "notRunningOn": "Il bridge non è in funzione sul suo {{computer}}.",
     "onWindowsPc": "PC Windows",
     "onMac": "Mac",

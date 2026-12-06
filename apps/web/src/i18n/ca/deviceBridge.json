@@ -22,7 +22,7 @@
     "startsMac": "quan inicieu la sessió al Mac",
     "startsLinux": "quan l'ordinador s'inicia",
     "offlinePrinter": "El bridge s'executa a la mateixa impressora i no respon. Comproveu que la impressora estigui encesa i en línia; el bridge s'inicia amb ella. Aquesta pàgina es torna a connectar sola.",
-    "offlinePrinterMore": "Encara fora de línia? Reinicieu la impressora. Una Snapmaker U1 perd el bridge amb una actualització del microprogramari: connecteu-vos-hi per SSH i torneu a enganxar la línia d'instal·lació d'Afegeix una impressora, A la impressora.",
+    "offlinePrinterMore": "Encara fora de línia? Reinicieu la impressora. Una Snapmaker U1 perd el bridge amb una actualització del microprogramari: connecteu-vos-hi per SSH i torneu a enganxar aquesta línia. No cal cap codi de configuració: el bridge conserva la seva configuració a la impressora.",
     "notRunningOn": "El bridge no s'està executant al seu {{computer}}.",
     "onWindowsPc": "PC amb Windows",
     "onMac": "Mac",

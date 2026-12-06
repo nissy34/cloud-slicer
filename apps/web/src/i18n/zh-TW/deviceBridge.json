@@ -22,7 +22,7 @@
     "startsMac": "當您登入 Mac 時",
     "startsLinux": "當電腦啟動時",
     "offlinePrinter": "橋接器在列印裝置本身上執行，但沒有回應。請檢查列印裝置是否已開機並連上網路；橋接器會隨它啟動。此頁面會自動重新連線。",
-    "offlinePrinterMore": "仍然離線？請重新啟動列印裝置。Snapmaker U1 在更新韌體後會失去橋接器：請透過 SSH 連接它，並再次貼上「新增列印裝置」中「在列印裝置上」的安裝指令。",
+    "offlinePrinterMore": "仍然離線？請重新啟動列印裝置。Snapmaker U1 在更新韌體後會失去橋接器：請透過 SSH 連接它，並再次貼上下面這行指令。不需要設定碼，橋接器的設定仍保存在列印裝置上。",
     "notRunningOn": "橋接器未在它的{{computer}}上執行。",
     "onWindowsPc": "Windows 電腦",
     "onMac": "Mac",

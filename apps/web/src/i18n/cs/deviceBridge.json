@@ -22,7 +22,7 @@
     "startsMac": "při přihlášení do Macu",
     "startsLinux": "při spuštění počítače",
     "offlinePrinter": "Bridge běží přímo na tiskárně a neodpovídá. Zkontrolujte, že je tiskárna zapnutá a online; bridge se spouští s ní. Tato stránka se znovu připojí sama.",
-    "offlinePrinterMore": "Stále offline? Restartujte tiskárnu. Snapmaker U1 přijde o bridge po aktualizaci firmwaru: připojte se k ní přes SSH a znovu vložte instalační řádek z Přidat tiskárnu, Na tiskárně.",
+    "offlinePrinterMore": "Stále offline? Restartujte tiskárnu. Snapmaker U1 přijde o bridge po aktualizaci firmwaru: připojte se k ní přes SSH a znovu vložte tento řádek. Kód pro nastavení není potřeba, bridge si nastavení uchovává v tiskárně.",
     "notRunningOn": "Bridge neběží na jeho {{computer}}.",
     "onWindowsPc": "počítači s Windows",
     "onMac": "Macu",

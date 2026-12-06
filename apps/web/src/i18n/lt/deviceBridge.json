@@ -22,7 +22,7 @@
     "startsMac": "kai prisijungiate prie Mac",
     "startsLinux": "kai įsijungia kompiuteris",
     "offlinePrinter": "Tiltas veikia pačiame spausdintuve ir neatsako. Patikrinkite, ar spausdintuvas įjungtas ir prisijungęs prie tinklo; tiltas startuoja kartu su juo. Šis puslapis prisijungia iš naujo savaime.",
-    "offlinePrinterMore": "Vis dar nepasiekiamas? Perkraukite spausdintuvą. Snapmaker U1 praranda tiltą po programinės įrangos atnaujinimo: prisijunkite prie jo per SSH ir dar kartą įklijuokite diegimo eilutę iš Pridėti spausdintuvą, Spausdintuve.",
+    "offlinePrinterMore": "Vis dar nepasiekiamas? Perkraukite spausdintuvą. Snapmaker U1 praranda tiltą po programinės įrangos atnaujinimo: prisijunkite prie jo per SSH ir dar kartą įklijuokite šią eilutę. Sąrankos kodo nereikia: tiltas savo nustatymus laiko spausdintuve.",
     "notRunningOn": "Tiltas neveikia jo kompiuteryje: {{computer}}.",
     "onWindowsPc": "Windows kompiuteris",
     "onMac": "Mac",
