@@ -44,7 +44,11 @@ The Device tab's "Add a printer" dialog offers the right one for each system:
   removes the service and the folder; so does
   `curl -fsSL https://<relay>/install.sh | sh -s -- --printer --uninstall`, which
   downloads nothing: it runs the bridge already in printer_data (with sudo when needed).
-  A Snapmaker U1 firmware update wipes the service: run the line again.
+  A Snapmaker U1 forgets `/etc` at every start, so there the installer also
+  turns on `/oem/.debug` and starts the bridge from the firmware's own
+  `S99input-event-daemon` (see `printer_boot.go`): it comes back after a
+  restart or power cut. A U1 firmware update wipes both: run the line again
+  (the setup code isn't needed then, the bridge's settings are still there).
 
   `install.sh` takes only `--printer` and `--uninstall`: anything else stops it
   before it downloads or spends the setup code. All its messages (and the

@@ -15,8 +15,9 @@ import (
 // root system service (so "Remove bridge" in the Device tab can remove the
 // service too; on most of these hosts Klipper's user has root through sudo anyway), reaches Moonraker at 127.0.0.1:7125 and keeps its program and
 // settings in printer_data, the one folder every Klipper host keeps (on a U1 it
-// is also the only one that survives a restart). It updates itself like the
-// computer apps, so it needs nothing from Moonraker and Moonraker never restarts.
+// is also the only one that survives a restart without help: printer_boot.go).
+// It updates itself like the computer apps, so it needs nothing from Moonraker
+// and Moonraker never restarts.
 
 const printerMarker = ".service" // in the bridge's folder: which service manager runs it
 
@@ -165,6 +166,9 @@ func (p printerPlan) removeScript() string {
 	}
 	if p.kind == initSystemd {
 		b.WriteString("systemctl daemon-reload >/dev/null 2>&1\n")
+	}
+	if p.kind == initSysV {
+		b.WriteString(forgetRestartsScript(""))
 	}
 	b.WriteString("rm -rf " + shellQuote(p.dir) + "\n")
 	return b.String()
@@ -318,6 +322,12 @@ func installOnPrinter(given, relay, code string) (printerPlan, *Config, error) {
 	}
 	if err := os.WriteFile(filepath.Join(p.dir, printerMarker), []byte(string(p.kind)+"\n"), 0o644); err != nil {
 		return p, nil, err
+	}
+	// A Snapmaker U1 forgets /etc/init.d when it restarts (see printer_boot.go).
+	if p.kind == initSysV {
+		if _, err := keepAcrossRestarts("", p.files[0].path); err != nil {
+			fmt.Println("This printer may not start the bridge again after a restart (" + err.Error() + "). If the Device tab says the bridge is offline after one, run this line again.")
+		}
 	}
 	if err := runSteps(p.enable); err != nil {
 		return p, cfg, err
