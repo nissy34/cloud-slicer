@@ -55,7 +55,7 @@ func TestU1StartsTheBridgeAfterARestart(t *testing.T) {
 		t.Fatalf("ran %q", got)
 	}
 	// Stopping passes on to the printer's script only.
-	exec.Command("sh", root+bootHook, "stop").Run()
+	mustRun(t, root+bootHook, "stop")
 	if got := ran(t, log); got != "input-event-daemon stop" {
 		t.Fatalf("ran %q", got)
 	}
@@ -64,7 +64,7 @@ func TestU1StartsTheBridgeAfterARestart(t *testing.T) {
 	if _, err := keepAcrossRestarts(root, script); err != nil {
 		t.Fatal(err)
 	}
-	exec.Command("sh", root+bootHook, "start").Run()
+	mustRun(t, root+bootHook, "start")
 	if got := ran(t, log); got != "input-event-daemon start\nbridge start" {
 		t.Fatalf("installed twice, ran %q", got)
 	}
@@ -73,7 +73,7 @@ func TestU1StartsTheBridgeAfterARestart(t *testing.T) {
 	if out, err := exec.Command("sh", "-c", forgetRestartsScript(root)).CombinedOutput(); err != nil {
 		t.Fatalf("%v %s", err, out)
 	}
-	exec.Command("sh", root+bootHook, "start").Run()
+	mustRun(t, root+bootHook, "start")
 	if got := ran(t, log); got != "input-event-daemon start" {
 		t.Fatalf("after removing, ran %q", got)
 	}
@@ -96,14 +96,17 @@ func TestU1HookSharedWithAnotherAddOn(t *testing.T) {
 	if _, err := keepAcrossRestarts(root, script); err != nil {
 		t.Fatal(err)
 	}
-	ours, _ := os.ReadFile(root + bootHook)
-	os.WriteFile(root+bootHook+".stock", ours, 0o755)
+	ours, err := os.ReadFile(root + bootHook)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mustWrite(t, root+bootHook+".stock", string(ours))
 	other := "#!/bin/sh\n" + shellQuote(root+bootHook+".stock") + " \"$@\"\necho \"other $1\" >> " + shellQuote(log) + "\n"
-	os.WriteFile(root+bootHook, []byte(other), 0o755)
+	mustWrite(t, root+bootHook, other)
 	if _, err := keepAcrossRestarts(root, script); err != nil {
 		t.Fatal(err)
 	}
-	exec.Command("sh", root+bootHook, "start").Run()
+	mustRun(t, root+bootHook, "start")
 	if got := ran(t, log); got != "input-event-daemon start\nbridge start\nother start" {
 		t.Fatalf("ran %q", got)
 	}
@@ -116,5 +119,70 @@ func TestU1RemoveScriptPutsTheHookBack(t *testing.T) {
 	}
 	if s := printerPlanFor(printerEnv{dataDir: "/home/pi/printer_data", kind: initSystemd}).removeScript(); strings.Contains(s, bootHook) {
 		t.Fatal("systemd printers have no hook")
+	}
+}
+
+func mustWrite(t *testing.T, path, content string) {
+	t.Helper()
+	if err := os.WriteFile(path, []byte(content), 0o755); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func mustRun(t *testing.T, script, arg string) {
+	t.Helper()
+	if out, err := exec.Command("sh", script, arg).CombinedOutput(); err != nil {
+		t.Fatalf("%s %s: %v %s", script, arg, err, out)
+	}
+}
+
+// An install cut off after copying the printer's script finishes next time.
+func TestU1InstallCutOffMidway(t *testing.T) {
+	root, script, log := fakeU1(t)
+	stock, _ := os.ReadFile(root + bootHook)
+	mustWrite(t, root+bootHookSaved, string(stock))
+	if _, err := keepAcrossRestarts(root, script); err != nil {
+		t.Fatal(err)
+	}
+	mustRun(t, root+bootHook, "start")
+	if got := ran(t, log); got != "input-event-daemon start\nbridge start" {
+		t.Fatalf("ran %q", got)
+	}
+}
+
+// Our hook without the printer's own script behind it is reported, not accepted.
+func TestU1HookWithoutTheSavedScript(t *testing.T) {
+	root, script, _ := fakeU1(t)
+	if _, err := keepAcrossRestarts(root, script); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(root + bootHookSaved); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := keepAcrossRestarts(root, script); err == nil {
+		t.Fatal("a hook whose saved script is gone must be reported")
+	}
+}
+
+// A copy of our hook that the live script no longer calls (another add-on put
+// the printer's script back) doesn't count: the bridge hooks in again.
+func TestU1StaleCopyOfOurHook(t *testing.T) {
+	root, script, log := fakeU1(t)
+	if _, err := keepAcrossRestarts(root, script); err != nil {
+		t.Fatal(err)
+	}
+	ours, _ := os.ReadFile(root + bootHook)
+	stock, _ := os.ReadFile(root + bootHookSaved)
+	mustWrite(t, root+bootHook+".stock", string(ours))
+	mustWrite(t, root+bootHook, string(stock))
+	if err := os.Remove(root + bootHookSaved); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := keepAcrossRestarts(root, script); err != nil {
+		t.Fatal(err)
+	}
+	mustRun(t, root+bootHook, "start")
+	if got := ran(t, log); got != "input-event-daemon start\nbridge start" {
+		t.Fatalf("ran %q", got)
 	}
 }

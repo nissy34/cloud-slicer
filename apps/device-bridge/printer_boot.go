@@ -28,7 +28,8 @@ const (
 // Each bridge (the everyday one, a test one) adds its own hook, around the
 // script as it found it.
 var (
-	bootHookSaved = bootHook + ".before-" + service
+	// Hidden, so the start-up sequence (S??*) does not also run it on its own.
+	bootHookSaved = "/etc/init.d/.S99input-event-daemon.before-" + service
 	bootHookMark  = "Cloud Slicer bridge hook (" + service + ")"
 )
 
@@ -60,45 +61,69 @@ exit $rc
 
 var errNoBootHook = errors.New("this printer has no " + bootHook + " to start the bridge from")
 
+// writeAtomic replaces path in one step (a new file renamed over it), so a
+// power cut midway leaves the old file or the new one, never half of one.
+func writeAtomic(path string, content []byte, mode os.FileMode) error {
+	tmp := path + ".new-" + service
+	if err := os.WriteFile(tmp, content, mode); err != nil {
+		_ = os.Remove(tmp)
+		return err
+	}
+	if err := os.Rename(tmp, path); err != nil {
+		_ = os.Remove(tmp)
+		return err
+	}
+	return nil
+}
+
 // keepAcrossRestarts makes the bridge's start-up script (script) run when a
 // printer that empties /etc starts again. It does nothing elsewhere and says
-// whether it was needed. Running it again changes nothing.
+// whether it was needed. Running it again changes nothing. The printer's own
+// script is never missing on the way: it is copied first, then replaced.
 func keepAcrossRestarts(root, script string) (bool, error) {
 	if !forgetsEtc(root) {
 		return false, nil
+	}
+	hook, saved := root+bootHook, root+bootHookSaved
+	want := bootHookScript(root, script)
+	have, err := os.ReadFile(hook)
+	if err != nil {
+		return true, errNoBootHook
 	}
 	if _, err := os.Stat(root + keepLayer); os.IsNotExist(err) {
 		if err := os.WriteFile(root+keepLayer, nil, 0o644); err != nil {
 			return true, err
 		}
 	}
-	hook := root + bootHook
-	want := bootHookScript(root, script)
-	have, err := os.ReadFile(hook)
-	if err != nil {
-		return true, errNoBootHook
-	}
 	if strings.Contains(string(have), bootHookMark) {
+		if _, err := os.Stat(saved); err != nil {
+			return true, errors.New("the printer's own " + bootHook + " is missing (" + saved + ")")
+		}
 		if string(have) == want {
 			return true, nil
 		}
-		return true, os.WriteFile(hook, []byte(want), 0o755)
+		return true, writeAtomic(hook, []byte(want), 0o755)
 	}
 	// Another add-on that also starts from this script may have kept ours as its
-	// "before" copy: then the bridge already starts.
+	// "before" copy and still call it: then the bridge already starts.
 	others, _ := filepath.Glob(hook + ".*")
 	for _, o := range others {
-		if b, err := os.ReadFile(o); err == nil && strings.Contains(string(b), bootHookMark) {
+		if b, err := os.ReadFile(o); err == nil && strings.Contains(string(b), bootHookMark) && strings.Contains(string(have), filepath.Base(o)) {
 			return true, nil
 		}
 	}
-	if _, err := os.Stat(root + bootHookSaved); err == nil {
-		return true, errors.New(root + bootHookSaved + " is in the way")
+	// A copy left by an install that stopped midway is the same script: go on.
+	if old, err := os.ReadFile(saved); err == nil && string(old) != string(have) {
+		return true, errors.New(saved + " is in the way")
 	}
-	if err := os.Rename(hook, root+bootHookSaved); err != nil {
+	info, err := os.Stat(hook)
+	if err != nil {
 		return true, err
 	}
-	return true, os.WriteFile(hook, []byte(want), 0o755)
+	if err := writeAtomic(saved, have, info.Mode().Perm()); err != nil {
+		return true, err
+	}
+	return true, writeAtomic(hook, []byte(want), 0o755)
 }
 
 // forgetRestartsScript is the shell that undoes keepAcrossRestarts: the

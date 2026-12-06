@@ -326,7 +326,7 @@ func installOnPrinter(given, relay, code string) (printerPlan, *Config, error) {
 	// A Snapmaker U1 forgets /etc/init.d when it restarts (see printer_boot.go).
 	if p.kind == initSysV {
 		if _, err := keepAcrossRestarts("", p.files[0].path); err != nil {
-			fmt.Println("This printer may not start the bridge again after a restart (" + err.Error() + "). If the Device tab says the bridge is offline after one, run this line again.")
+			fmt.Println("This printer won't start the bridge again by itself after a restart: " + err.Error() + ". Until that's sorted, run this line again after each restart.")
 		}
 	}
 	if err := runSteps(p.enable); err != nil {
