@@ -22,7 +22,7 @@
     "startsMac": "Mac'te oturum açtığınızda",
     "startsLinux": "bilgisayar başladığında",
     "offlinePrinter": "Bridge yazıcının kendisinde çalışıyor ve yanıt vermiyor. Yazıcının açık ve çevrimiçi olduğunu kontrol edin; bridge onunla birlikte başlar. Bu sayfa kendiliğinden yeniden bağlanır.",
-    "offlinePrinterMore": "Hâlâ çevrimdışı mı? Yazıcıyı yeniden başlatın. Snapmaker U1, ürün yazılımı güncellemesiyle bridge'i kaybeder: SSH üzerinden ona bağlanın ve Yazıcı ekle, Yazıcıda bölümündeki kurulum satırını yeniden yapıştırın.",
+    "offlinePrinterMore": "Hâlâ çevrimdışı mı? Yazıcıyı yeniden başlatın. Snapmaker U1, ürün yazılımı güncellemesiyle bridge'i kaybeder: SSH üzerinden ona bağlanın ve bu satırı yeniden yapıştırın. Kurulum kodu gerekmez, bridge ayarlarını yazıcıda tutar.",
     "notRunningOn": "Bridge, {{computer}} üzerinde çalışmıyor.",
     "onWindowsPc": "Windows bilgisayarı",
     "onMac": "Mac",

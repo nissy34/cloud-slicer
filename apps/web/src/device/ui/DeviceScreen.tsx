@@ -6,7 +6,7 @@ import { useAccount } from '../../state/account';
 import { bridgeSignIn, useDevice } from '../../state/device';
 import '../../state/alerts';
 import { takesCommands } from '../addons';
-import { isTestRelay } from '../config';
+import { currentRelay, isTestRelay } from '../config';
 import { job } from '../status';
 import { DeviceCards } from './Arrange';
 import { BridgeOffline } from './BridgeSetup';
@@ -150,7 +150,7 @@ export function DeviceScreen() {
           )}
           {agentOffline && (
             <div className="dv-banner dv-banner-help" role="status">
-              <BridgeOffline system={bridge?.system} place={bridge?.place} />
+              <BridgeOffline system={bridge?.system} place={bridge?.place} relay={active.kind === 'bridge' && active.relay ? currentRelay(active.relay) : undefined} />
             </div>
           )}
           <DeviceCards key={active.id} printer={active} busy={busy} arranging={arranging} />

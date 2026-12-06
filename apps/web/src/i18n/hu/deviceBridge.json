@@ -22,7 +22,7 @@
     "startsMac": "amikor bejelentkezik a Macre",
     "startsLinux": "amikor a számítógép elindul",
     "offlinePrinter": "A bridge magán a nyomtatón fut, és nem válaszol. Ellenőrizze, hogy a nyomtató be van-e kapcsolva és online van-e; a bridge vele együtt indul. Ez az oldal magától újracsatlakozik.",
-    "offlinePrinterMore": "Még mindig offline? Indítsa újra a nyomtatót. A Snapmaker U1 firmware-frissítéskor elveszti a bridge-et: csatlakozzon hozzá SSH-n át, és illessze be újra a telepítősort a Nyomtató hozzáadása, A nyomtatón részből.",
+    "offlinePrinterMore": "Még mindig offline? Indítsa újra a nyomtatót. A Snapmaker U1 firmware-frissítéskor elveszti a bridge-et: csatlakozzon hozzá SSH-n át, és illessze be újra ezt a sort. Beállítási kód nem kell, a bridge a nyomtatón tartja a beállításait.",
     "notRunningOn": "A bridge nem fut a következőn: {{computer}}.",
     "onWindowsPc": "Windows PC",
     "onMac": "Mac",

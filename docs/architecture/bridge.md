@@ -93,6 +93,14 @@ printers with their API keys.
 - API keys are typed only in the Device tab, never at install.
 - On a printer it runs as a root service with its files in `printer_data` and never
   restarts Moonraker.
+- A Snapmaker U1 empties `/etc` on every start and only runs the start-up scripts its
+  firmware came with, so there the installer turns on `/oem/.debug` (keep `/etc`) and
+  starts the bridge's `S99` script from the firmware's own `S99input-event-daemon`,
+  kept as `.S99input-event-daemon.before-<service>` (hidden from the start-up glob) and run first
+  (`printer_boot.go`, like HelixScreen). Remove bridge puts that script back and
+  leaves `/oem/.debug` on, since other add-ons rely on it. When a bridge on a printer
+  is offline, the Device tab shows that install line (no setup code) with a Copy
+  button (`BridgeOffline` in `BridgeSetup.tsx`).
 
 ## Why
 
@@ -109,5 +117,7 @@ printers with their API keys.
 
 ## Open
 
-- On the U1 a firmware update wipes the bridge's service (accepted).
+- On the U1 a firmware update wipes the bridge's start-up hook and `/oem/.debug`
+  (accepted): the install line, run again with no setup code, puts them back, since
+  the bridge's settings stay in `printer_data`.
 - Not tried on a real Prusa or Bambu printer.

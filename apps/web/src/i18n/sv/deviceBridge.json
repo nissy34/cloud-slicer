@@ -22,7 +22,7 @@
     "startsMac": "när du loggar in på Macen",
     "startsLinux": "när datorn startar",
     "offlinePrinter": "Bridgen körs på själva skrivaren och svarar inte. Kontrollera att skrivaren är på och online; bridgen startar med den. Den här sidan ansluter igen av sig själv.",
-    "offlinePrinterMore": "Fortfarande offline? Starta om skrivaren. En Snapmaker U1 förlorar bridgen vid en firmwareuppdatering: anslut till den via SSH och klistra in installationsraden från Lägg till en skrivare, På skrivaren, igen.",
+    "offlinePrinterMore": "Fortfarande offline? Starta om skrivaren. En Snapmaker U1 förlorar bridgen vid en firmwareuppdatering: anslut till den via SSH och klistra in den här raden igen. Ingen installationskod behövs, bridgen sparar sina inställningar på skrivaren.",
     "notRunningOn": "Bridgen körs inte på sin {{computer}}.",
     "onWindowsPc": "Windows-dator",
     "onMac": "Mac",

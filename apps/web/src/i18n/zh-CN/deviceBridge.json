@@ -22,7 +22,7 @@
     "startsMac": "登录 Mac 时",
     "startsLinux": "电脑启动时",
     "offlinePrinter": "桥接器运行在打印机本身上，目前没有响应。请检查打印机是否开机并已联网；桥接器随打印机启动。此页面会自动重新连接。",
-    "offlinePrinterMore": "仍然离线？请重启打印机。Snapmaker U1 在固件更新后会丢失桥接器：请通过 SSH 连接它，并再次粘贴“添加打印机”、“在打印机上”中的安装命令。",
+    "offlinePrinterMore": "仍然离线？请重启打印机。Snapmaker U1 在固件更新后会丢失桥接器：请通过 SSH 连接它，并再次粘贴下面这行命令。无需设置码，桥接器的设置仍保存在打印机上。",
     "notRunningOn": "桥接器没有在其{{computer}}上运行。",
     "onWindowsPc": "Windows 电脑",
     "onMac": "Mac",

@@ -150,7 +150,7 @@ const LOG = { mac: '~/Library/Logs/cloud-slicer-bridge.log', linux: 'journalctl 
  * What to do when the bridge is offline, for the bridge computer's own system
  * when the bridge said which it is, else with a choice of system.
  */
-export function BridgeOffline({ system, place }: { system?: string; place?: string }) {
+export function BridgeOffline({ system, place, relay }: { system?: string; place?: string; relay?: string }) {
   const { t } = useTranslation();
   const known = system ? FROM_PLATFORM[system] : undefined;
   const [guess] = useBridgeOs();
@@ -167,6 +167,8 @@ export function BridgeOffline({ system, place }: { system?: string; place?: stri
         <span className="muted">
           {t('deviceBridge.offlinePrinterMore')}
         </span>
+        {/* The bridge keeps its settings in printer_data, so this needs no setup code. */}
+        <CopyCommand command={`curl -fsSL ${relay ?? DEFAULT_RELAY_URL}/install.sh | sh -s -- --printer`} testId="bridge-offline-command" />
       </div>
     );
   }

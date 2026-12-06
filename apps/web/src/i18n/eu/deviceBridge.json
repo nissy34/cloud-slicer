@@ -22,7 +22,7 @@
     "startsMac": "Mac-en saioa hastean",
     "startsLinux": "ordenagailua abiatzean",
     "offlinePrinter": "Bridge-a inprimagailuan bertan exekutatzen da eta ez du erantzuten. Egiaztatu inprimagailua piztuta eta linean dagoela; bridge-a harekin batera abiatzen da. Orri honek bere kabuz berriro konektatzen da.",
-    "offlinePrinterMore": "Lineaz kanpo oraindik? Berrabiarazi inprimagailua. Snapmaker U1-ek bridge-a galtzen du firmware-eguneratze batekin: konektatu SSH bidez eta itsatsi berriro instalazio-lerroa Gehitu inprimagailu bat, Inprimagailuan atalean.",
+    "offlinePrinterMore": "Lineaz kanpo oraindik? Berrabiarazi inprimagailua. Snapmaker U1-ek bridge-a galtzen du firmware-eguneratze batekin: konektatu SSH bidez eta itsatsi berriro lerro hau. Ez da konfigurazio-koderik behar: bridge-ak bere ezarpenak inprimagailuan gordetzen ditu.",
     "notRunningOn": "Bridge-a ez dago martxan bere {{computer}} gailuan.",
     "onWindowsPc": "Windows ordenagailua",
     "onMac": "Mac",
