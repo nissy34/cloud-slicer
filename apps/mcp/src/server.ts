@@ -30,6 +30,7 @@ import { drawToolpaths } from './toolpaths';
 import { Printers } from './printers';
 import { OnlineProjects, type PlateOrigin } from './projects';
 import { ENGINES, Slicer, type ModelInfo, type SliceResult } from './slicer';
+import { AddonUpdates, type AddonUpdate } from './updates';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const slicer = new Slicer(here, here);
@@ -41,6 +42,8 @@ const printers = new Printers(account);
 let lastSliced: { gcodeFile: string; gcode3mfFile?: string; origin?: PlateOrigin; plate?: number } | null = null;
 const projects = new OnlineProjects(account, slicer);
 account.onChange = () => (presetsAt = 0);
+const updates = new AddonUpdates(__ADDON_VERSION__, here);
+void updates.check();
 
 /**
  * Brings the person's own presets (from their account) into the engine: at most once a
@@ -72,11 +75,20 @@ const failure = (e: unknown) => ({ ...text(e instanceof Error ? e.message : Stri
 async function run<T>(fn: () => Promise<T>) {
   try {
     await syncAccount();
-    return text(await fn());
+    return withUpdateNote(text(await fn()));
   } catch (e) {
     if (e instanceof NeedsYes) return text(e.answer);
     return failure(e);
   }
+}
+
+const updateNote = (u: AddonUpdate) =>
+  `Tell the person: a newer Cloud Slicer add-on is out (${u.newest}; this one is ${u.version}), with fixes. It doesn't update by itself. ${u.how}`;
+
+/** Once per run of the add-on, the first answer after a newer add-on is found says so, for Claude to pass on. */
+function withUpdateNote<R extends { content: { type: 'text'; text: string }[] }>(r: R): R {
+  const u = updates.tellOnce();
+  return u ? { ...r, content: [...r.content, { type: 'text' as const, text: updateNote(u) }] } : r;
 }
 
 const round = (n: number, d = 1) => Math.round(n * 10 ** d) / 10 ** d;
@@ -697,8 +709,18 @@ server.registerTool(
 
 server.registerTool(
   'account',
-  { title: 'Account', description: 'Who is signed in to Cloud Slicer, or whether a sign-in is still waiting for the person to tap Connect.', inputSchema: {} },
-  () => run(() => account.status()),
+  {
+    title: 'Account',
+    description:
+      'Who is signed in to Cloud Slicer, or whether a sign-in is still waiting for the person to tap Connect. ' +
+      'Also addOn: this add-on\'s version, and when a newer one is out, how the person installs it (it doesn\'t update by itself).',
+    inputSchema: {},
+  },
+  () =>
+    run(async () => {
+      const u = await updates.available();
+      return { ...(await account.status()), addOn: u ? { ...u, updateAvailable: true } : { version: updates.version, updateAvailable: false } };
+    }),
 );
 
 server.registerTool(
@@ -937,6 +959,33 @@ server.registerTool(
     inputSchema: { printer: z.string().optional().describe('Printer name from printers; can be left out with only one printer') },
   },
   ({ printer }) => run(() => printers.files(printer)),
+);
+
+server.registerTool(
+  'bridges',
+  {
+    title: 'Your bridges',
+    description:
+      'The bridges in the person\'s account (the small app on a computer, or on the printer itself, that connects printers to Cloud Slicer; the site\'s Printers & bridges): ' +
+      'running or not, version, and updateAvailable when a newer version is out (update_bridge installs it). Needs sign_in.',
+    inputSchema: {},
+  },
+  () => run(() => printers.bridges()),
+);
+
+server.registerTool(
+  'update_bridge',
+  {
+    title: 'Update a bridge',
+    description:
+      'The site\'s Update now for one of the person\'s bridges: it downloads its newest version, checks it is signed by Cloud Slicer, and restarts into it (a few seconds; a running print goes on). ' +
+      'Asks the person first, every time (on screen, or in the chat with a one-time code). Only when the person asks, or says yes after you offer it. Needs sign_in.',
+    inputSchema: {
+      bridge: z.string().optional().describe('Bridge name from bridges; can be left out with only one bridge'),
+      confirm: confirmArg,
+    },
+  },
+  ({ bridge, confirm }) => run(() => printers.updateBridge(bridge, asker('update_bridge', { bridge }, confirm))),
 );
 
 const axis = z.enum(['x', 'y', 'z']);

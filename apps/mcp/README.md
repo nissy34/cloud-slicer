@@ -16,6 +16,9 @@ Design and rules: [docs/architecture/mcp.md](../../docs/architecture/mcp.md).
 
 Both links always give the newest version: CI rebuilds them on every change to `main`
 (`pack.mjs`, the `mcp` job in `ci.yml`).
+Claude Desktop doesn't update an add-on installed from a file by itself: when a newer one
+is out, the add-on tells Claude, who tells you, with the link. Download it and open it
+again (it installs over the old one), then restart Claude Desktop.
 
 ## Build
 

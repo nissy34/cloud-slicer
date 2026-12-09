@@ -18,7 +18,8 @@ import { BridgeLink } from '../../web/src/device/link/bridge';
 import { DirectLink } from '../../web/src/device/link/direct';
 import type { UploadStage } from '../../web/src/device/link/types';
 import { printPlan } from '../../web/src/device/print-plan';
-import { printerFromDevice, runCalls, type SavedPrinter } from '../../web/src/device/saved';
+import { bridgeFromDevice, printerFromDevice, runCalls, type SavedBridge, type SavedPrinter } from '../../web/src/device/saved';
+import type { BridgeStatus } from '../../web/src/device/link/types';
 import { PrinterSession, RpcError, type ConnState, type ConsoleLine } from '../../web/src/device/session';
 import { fans, heaters, job, klippyMessage, klippyState, lights, motion, type KlipperObjects } from '../../web/src/device/status';
 import type { PrinterError } from '../../web/src/device/addons';
@@ -84,6 +85,8 @@ interface Live {
   timer?: NodeJS.Timeout;
   /** Commands still waiting for the printer's answer: the connection stays open meanwhile. */
   busy: number;
+  /** What the printer's bridge says about itself (version, build), for a printer behind one. */
+  bridge?: BridgeStatus;
 }
 
 /** A command the add-on sent, so printer_status can say whether it finished. */
@@ -170,6 +173,7 @@ export class Printers {
       onConsole: (line) => line.kind === 'error' && keepConsoleError(live, line),
       onFilesChanged: () => {},
       onErrors: (e) => (live.errors = e),
+      onBridge: (b) => (live.bridge = b),
     });
     this.live.set(p.id, live);
     live.session.start();
@@ -264,6 +268,110 @@ export class Printers {
     for (const id of [...this.live.keys()]) this.drop(id);
   }
 
+  private newest = new Map<string, { build: number; at: number }>();
+
+  /** The newest bridge build the relay has (its downloads.json, as the Device tab reads it); 0 when it can't tell. */
+  async newestBridge(relay: string): Promise<number> {
+    const kept = this.newest.get(relay);
+    if (kept && Date.now() - kept.at < 10 * 60_000) return kept.build;
+    const build = await fetch(`${relay.replace(/\/+$/, '')}/downloads.json`, { signal: AbortSignal.timeout(8000) })
+      .then((r) => (r.ok ? (r.json() as Promise<{ build?: unknown }>) : {}))
+      .then((d: { build?: unknown }) => Number(d.build) || 0)
+      .catch(() => 0);
+    this.newest.set(relay, { build, at: Date.now() });
+    return build;
+  }
+
+  /** The account's bridges (the Device tab's Printers & bridges). */
+  async bridgeList(): Promise<SavedBridge[]> {
+    const { devices } = await this.account.api<{ devices: Device[] }>('/devices');
+    return devices.map(bridgeFromDevice).filter((b): b is SavedBridge => b !== null);
+  }
+
+  /** The bridge named `which` (its name, or id); with one bridge, that one. */
+  private async findBridge(which?: string): Promise<SavedBridge> {
+    const all = await this.bridgeList();
+    if (!all.length) throw new Error('This account has no bridges. Printers reached directly have none to update.');
+    if (!which) {
+      if (all.length === 1) return all[0];
+      throw new Error(`Say which bridge: ${all.map((b) => b.name).join(', ')}.`);
+    }
+    const w = which.trim().toLowerCase();
+    const exact = w && all.find((b) => b.id === which || b.name.toLowerCase() === w);
+    if (exact) return exact;
+    const near = w ? all.filter((b) => b.name.toLowerCase().includes(w)) : [];
+    if (near.length === 1) return near[0];
+    if (near.length > 1) throw new Error(`More than one bridge fits "${which}": say which, ${near.map((b) => b.name).join(', ')}.`);
+    throw new Error(`No bridge called "${which}". The account has: ${all.map((b) => b.name).join(', ')}.`);
+  }
+
+  /**
+   * Opens a link to the bridge itself (no printer), like the Device tab's Printers & bridges,
+   * and hands `fn` the link and what the bridge says about itself; closed afterwards.
+   */
+  private async withBridge<T>(b: SavedBridge, fn: (link: BridgeLink, status: BridgeStatus) => Promise<T>): Promise<T> {
+    const { apiKey } = await this.account.api<{ apiKey: string | null }>(`/devices/${encodeURIComponent(b.id)}/secret`);
+    let said!: (s: BridgeStatus) => void;
+    const first = new Promise<BridgeStatus>((ok) => (said = ok));
+    const link = new BridgeLink({ relay: b.relay, bridgeId: b.bridgeId, key: apiKey ?? '', printer: '', ticket: () => this.ticket(b.relay, b.bridgeId) });
+    try {
+      await link.open({ onMessage: () => {}, onClose: () => {}, onBridge: (s) => said(s) });
+      // The relay says right away whether the bridge is connected to it.
+      let timer: NodeJS.Timeout | undefined;
+      const status = await Promise.race([first, new Promise<BridgeStatus>((ok) => (timer = setTimeout(() => ok({ agent: 'offline', printers: [] }), 15_000)))]);
+      clearTimeout(timer);
+      return await fn(link, status);
+    } finally {
+      link.close();
+    }
+  }
+
+  private async describeBridge(b: SavedBridge, s: BridgeStatus) {
+    const online = s.agent === 'online';
+    const built = Number(s.build) || 0;
+    const newest = online && built ? await this.newestBridge(b.relay) : 0;
+    return {
+      bridge: b.name,
+      running: online,
+      ...(s.place === 'printer' && { on: 'the printer itself' }),
+      ...(online && s.version && { version: `${s.version}${s.change ? `.${s.change}` : ''}` }),
+      ...(built && { builtAt: new Date(built * 1000).toISOString().slice(0, 10) }),
+      ...(online && built && newest && { updateAvailable: newest > built }),
+      ...(online && s.printers.length && { printers: s.printers.map((p) => p.name) }),
+      ...(!online && { note: 'Not running or not connected: it can only be updated while it runs.' }),
+    };
+  }
+
+  /** Each bridge: running or not, its version, and whether a newer one is out. */
+  async bridges() {
+    const all = await this.bridgeList();
+    return Promise.all(all.map((b) => this.withBridge(b, (_, s) => this.describeBridge(b, s)).catch((e: Error) => ({ bridge: b.name, running: false, note: e.message }))));
+  }
+
+  /**
+   * The Device tab's Update now: the bridge downloads its newest version, checks its
+   * signature and restarts into it (apps/device-bridge/update.go). Asked first, every time.
+   */
+  async updateBridge(which: string | undefined, confirm: (what: string) => Promise<boolean>) {
+    const b = await this.findBridge(which);
+    const running = (now: Awaited<ReturnType<Printers['describeBridge']>>) => {
+      if (!now.running) throw new Error(`${b.name} isn't running, so it can't update. Start it on its computer (or printer) first.`);
+      return now.updateAvailable !== false;
+    };
+    // Looked at, then asked with no link held open (the yes can take minutes), then looked at again and updated.
+    const before = await this.withBridge(b, (_, s) => this.describeBridge(b, s));
+    if (!running(before)) return { ...before, updating: false, note: 'Already the newest version.' };
+    const ok = await confirm(`Update the bridge "${b.name}" to the newest version? It restarts for a few seconds; a print that is running goes on.`);
+    if (!ok) return { bridge: b.name, updating: false, note: 'Not updated: the person did not say yes.' };
+    return this.withBridge(b, async (link, s) => {
+      if (!running(await this.describeBridge(b, s))) return { bridge: b.name, updating: false, note: 'Already the newest version.' };
+      // Open printer connections ride through the restart: the session reconnects when the bridge is back.
+      const r = await link.manage<{ updating?: boolean; upToDate?: boolean; build?: number }>('bridge.update', {}, 6 * 60_000);
+      if (r.upToDate) return { bridge: b.name, updating: false, note: 'Already the newest version.' };
+      return { bridge: b.name, updating: true, note: 'Downloaded and checked; it is restarting into the new version. Call bridges in a minute to see it running again.' };
+    });
+  }
+
   /**
    * Still pictures from the printer's cameras: one named camera, or every camera it has.
    * Moonraker's cameras first; a printer without one uses its add-on's camera (the U1's
@@ -324,7 +432,14 @@ export class Printers {
     const p = await this.find(which);
     const l = await this.connect(p);
     const sent = this.recent(p.id);
-    return { ...describe(l, presetFor), ...(sent.length && { sent }) };
+    // An older bridge may not pass on everything (errors from before the add-on looked, for one): say when a newer one is out.
+    const built = Number(l.bridge?.build) || 0;
+    const newer = p.kind === 'bridge' && built > 0 && (await this.newestBridge(p.relay)) > built;
+    return {
+      ...describe(l, presetFor),
+      ...(sent.length && { sent }),
+      ...(newer && { bridgeUpdate: 'A newer version of this printer\'s bridge is out. Offer the person to update it (update_bridge); it restarts for a few seconds and a running print goes on.' }),
+    };
   }
 
   /**

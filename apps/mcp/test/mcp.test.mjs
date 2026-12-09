@@ -17,7 +17,7 @@ let client;
 
 before(async () => {
   client = new Client({ name: 'test', version: '1' });
-  await client.connect(new StdioClientTransport({ command: process.execPath, args: [resolve(here, '../dist/server.mjs')], env: { ...process.env, HOME: out, CLOUD_SLICER_ACCOUNT_FILE: join(out, 'account.json') }, stderr: 'inherit' }));
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: [resolve(here, '../dist/server.mjs')], env: { ...process.env, HOME: out, CLOUD_SLICER_ACCOUNT_FILE: join(out, 'account.json'), CLOUD_SLICER_ADDON_RELEASE: 'http://127.0.0.1:9' }, stderr: 'inherit' }));
 });
 after(async () => {
   await client.close();
@@ -43,7 +43,7 @@ function thumbnailsIn(gcode) {
 test('lists its tools', async () => {
   const { tools } = await client.listTools();
   const names = tools.map((t) => t.name);
-  for (const n of ['open_model', 'choose_presets', 'change_settings', 'slice', 'save_project', 'move_object', 'sign_in', 'account', 'sign_out', 'online_projects', 'open_online_project', 'save_online_project', 'project_history', 'sliced_picture', 'layer_change']) assert.ok(names.includes(n), n);
+  for (const n of ['open_model', 'choose_presets', 'change_settings', 'slice', 'save_project', 'move_object', 'sign_in', 'account', 'sign_out', 'online_projects', 'open_online_project', 'save_online_project', 'project_history', 'sliced_picture', 'layer_change', 'bridges', 'update_bridge']) assert.ok(names.includes(n), n);
 });
 
 test('opens an STL and slices it on the U1, with plate pictures and progress', async () => {

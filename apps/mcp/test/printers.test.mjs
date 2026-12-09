@@ -43,7 +43,7 @@ async function connect(capabilities) {
     new StdioClientTransport({
       command: process.execPath,
       args: [resolve(here, '../dist/server.mjs')],
-      env: { ...process.env, CLOUD_SLICER_SITE: `http://127.0.0.1:${site.address().port}`, CLOUD_SLICER_ACCOUNT_FILE: join(dir, 'account.json'), CLOUD_SLICER_WAIT_MS: '1000' },
+      env: { ...process.env, CLOUD_SLICER_SITE: `http://127.0.0.1:${site.address().port}`, CLOUD_SLICER_ACCOUNT_FILE: join(dir, 'account.json'), CLOUD_SLICER_WAIT_MS: '1000', CLOUD_SLICER_ADDON_RELEASE: 'http://127.0.0.1:9' },
       stderr: 'inherit',
     }),
   );
@@ -96,7 +96,7 @@ before(async () => {
     if (req.url === '/api/me') return send(200, { user: { name: 'Alice', email: 'alice@example.com' } });
     if (req.url === '/api/presets') return send(200, { presets: [] });
     if (req.url === '/api/devices') return send(200, { devices });
-    if (req.url === '/api/devices/p1/secret') return send(200, { apiKey: browserKey(cfg.key) });
+    if (req.url === '/api/devices/p1/secret' || req.url === '/api/devices/b1/secret') return send(200, { apiKey: browserKey(cfg.key) });
     if (req.url === '/api/devices/p2/secret') return send(200, { apiKey: null });
     // A local relay takes no tickets.
     if (req.url === '/api/relay/ticket') return send(503, { error: 'no tickets here' });
@@ -146,6 +146,29 @@ test('lists the account\'s printers, and how one is doing through its bridge', a
   );
   assert.equal(s.presetsFor, 'Snapmaker U1 (0.4 nozzle)');
   assert.equal(s.presetsNote, undefined);
+});
+
+test('bridges: running and its version; Update now asks every time, and the bridge answers it', async () => {
+  const [b] = await tool(client, 'bridges');
+  assert.equal(b.bridge, 'Bridge on the PC', JSON.stringify(b));
+  assert.equal(b.running, true, JSON.stringify(b));
+  assert.match(b.version, /^\d+/);
+  assert.deepEqual(b.printers, ['U1-mcp']);
+  answer = 'decline';
+  const no = await tool(client, 'update_bridge');
+  assert.equal(no.updating, false, JSON.stringify(no));
+  assert.match(prompts.at(-1), /^Update the bridge "Bridge on the PC" to the newest version\?/);
+  // Yes: the bridge itself answers (this test one wasn't set up to start with its computer, so it says why it can't).
+  answer = 'accept';
+  const yes = await tool(client, 'update_bridge', { bridge: 'pc' });
+  answer = 'decline';
+  assert.match(yes.error ?? '', /can't update itself/, JSON.stringify(yes));
+  // Without a popup: a code to ask in the chat first.
+  const chat = await tool(plain, 'update_bridge');
+  assert.match(chat.confirm, /^\d{6}$/, JSON.stringify(chat));
+  assert.equal(chat.done, false);
+  assert.equal((await tool(client, 'printer_status', { printer: 'My U1' })).connection, 'online', 'its printers are still reached');
+  prompts.length = 0;
 });
 
 test('errors while printing: the U1\'s own errors on the first look, and Klipper\'s error lines, even from before the add-on looked', async () => {

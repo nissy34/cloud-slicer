@@ -492,7 +492,7 @@ jobs:
           gh release view mcp > /dev/null 2>&1 || gh release create mcp --target "$GITHUB_SHA" --latest=false \
             --title "Cloud Slicer for Claude" \
             --notes "Lets Claude slice on your computer. Claude Desktop: download cloud-slicer.mcpb and open it. Claude Code: claude mcp add cloud-slicer -- npx -y https://github.com/$GITHUB_REPOSITORY/releases/download/mcp/cloud-slicer-mcp.tgz . Updated on every change to main; see apps/mcp/README.md."
-          gh release upload mcp apps/mcp/release/cloud-slicer.mcpb apps/mcp/release/cloud-slicer-mcp.tgz --clobber
+          gh release upload mcp apps/mcp/release/cloud-slicer.mcpb apps/mcp/release/cloud-slicer-mcp.tgz apps/mcp/release/version.json --clobber
 
   # The real desktop app of the same version slices the same test files, and
   # what gets printed must match (engine/desktop-check). Only on pull requests
