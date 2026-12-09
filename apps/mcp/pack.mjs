@@ -4,6 +4,7 @@
 //                                   Claude Desktop runs it with the Node it ships with.
 //   release/cloud-slicer-mcp.tgz    for Claude Code and other MCP apps:
 //                                   claude mcp add cloud-slicer -- npx -y <link to the .tgz>
+//   release/version.json            their version, for installed add-ons to see a newer one is out
 // Everything is bundled: neither needs npm packages at install time.
 // CI puts both on the "mcp" GitHub release on every push to main (ci.yml, mcp job).
 import { execFileSync } from 'node:child_process';
@@ -66,9 +67,13 @@ writeFileSync(
 const mcpb = resolve(here, 'node_modules/.bin/mcpb');
 execFileSync(mcpb, ['validate', resolve(stage, 'manifest.json')], { stdio: 'inherit' });
 execFileSync(mcpb, ['pack', stage, resolve(out, 'cloud-slicer.mcpb')], { stdio: 'inherit' });
+// No manifest in the npx package: the add-on tells it was installed from the .mcpb by the manifest beside dist/ (src/updates.ts).
 rmSync(resolve(stage, 'manifest.json'));
 rmSync(resolve(stage, 'icon.png'));
 const tgz = execFileSync('npm', ['pack', '--silent', '--pack-destination', out], { cwd: stage, encoding: 'utf8' }).trim().split('\n').at(-1);
 renameSync(resolve(out, tgz), resolve(out, 'cloud-slicer-mcp.tgz'));
 rmSync(stage, { recursive: true, force: true });
-console.log(`packed ${out}/cloud-slicer.mcpb and cloud-slicer-mcp.tgz`);
+// Which version the two are: an installed add-on reads it to tell the person a newer one is out (src/updates.ts).
+writeFileSync(resolve(out, 'version.json'), JSON.stringify({ version }) + '\n');
+
+console.log(`packed ${out}/cloud-slicer.mcpb, cloud-slicer-mcp.tgz and version.json`);

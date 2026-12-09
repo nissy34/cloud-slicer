@@ -27,6 +27,8 @@ let signedIn = true;
 const site = createServer((req, res) => {
   asked.push(req.url);
   const send = (status, body) => res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
+  // The add-on's release (CLOUD_SLICER_ADDON_RELEASE): a newer version than any build.
+  if (req.url === '/release/version.json') return send(200, { version: '999.0.0' });
   if (!signedIn || req.headers.authorization !== `Bearer ${TOKEN}`) return req.url === '/api/me' ? send(200, { user: null }) : send(401, { error: 'Sign in first' });
   if (req.url === '/api/me') return send(200, { user: { name: 'Alice', email: 'alice@example.com' } });
   if (req.url === '/api/presets') return send(200, { presets: PRESETS });
@@ -55,7 +57,7 @@ before(async () => {
     new StdioClientTransport({
       command: process.execPath,
       args: [resolve(here, '../dist/server.mjs')],
-      env: { ...process.env, CLOUD_SLICER_SITE: url, CLOUD_SLICER_ACCOUNT_FILE: file },
+      env: { ...process.env, CLOUD_SLICER_SITE: url, CLOUD_SLICER_ACCOUNT_FILE: file, CLOUD_SLICER_ADDON_RELEASE: `${url}/release` },
       stderr: 'inherit',
     }),
   );
@@ -64,6 +66,19 @@ after(async () => {
   await client.close();
   site.close();
   rmSync(dir, { recursive: true, force: true });
+});
+
+test('a newer add-on is out: the first answer tells Claude to pass it on, once, and account shows it with the download', async () => {
+  const first = await client.callTool({ name: 'account', arguments: {} });
+  const me = JSON.parse(first.content[0].text);
+  assert.equal(me.addOn.updateAvailable, true, JSON.stringify(me.addOn));
+  assert.equal(me.addOn.newest, '999.0.0');
+  // Run from dist/ with no manifest beside it: installed the npx way, so the .tgz.
+  assert.match(me.addOn.download, /\/release\/cloud-slicer-mcp\.tgz$/);
+  assert.match(first.content[1]?.text ?? '', /^Tell the person: a newer Cloud Slicer add-on is out \(999\.0\.0; this one is \d/);
+  const next = await client.callTool({ name: 'account', arguments: {} });
+  assert.equal(next.content.length, 1, 'said once per run, not on every answer');
+  assert.equal(asked.filter((u) => u === '/release/version.json').length, 1, 'the release is read once, not on every call');
 });
 
 test('signed in: says who, and the account\'s own presets are there to choose', async () => {

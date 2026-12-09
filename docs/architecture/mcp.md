@@ -84,6 +84,18 @@ Both carry the engines inside (about 11 MB each), so they never depend on CI's
 Each build has its own version, `0.1.<CI run number>` (`MCP_VERSION`, read by `build.mjs`
 and `pack.mjs`): Claude Desktop installs a downloaded extension over the old one only
 when its version is newer. To update, the person downloads it again and opens it.
+
+**Telling the person a newer add-on is out** (`src/updates.ts`). Claude Desktop updates
+by itself only extensions from its own directory; one installed from a `.mcpb` stays as
+it is until a newer `.mcpb` is opened (Claude's help, checked 2026-12-09), so the add-on
+doesn't try to replace its own files. `pack.mjs` writes `version.json` (`{"version"}`)
+and CI uploads it to the same release. The add-on reads it as it starts and again every
+6 hours (offline: says nothing). When it is newer: the first tool answer of that run
+carries one more text, "Tell the person: a newer Cloud Slicer add-on is out ... Download
+<link> and open it", once per run; `account` always shows `addOn` (`version`, and
+`newest`, `download`, `how` when there is one). The link is the `.mcpb` when a
+`manifest.json` sits beside `dist/` (installed from the `.mcpb`; the npx package has
+none), else the `.tgz`. Nothing is downloaded or changed by the add-on.
 The window shows that version (`VITE_MCP_VERSION`, set by the same CI run on main; branch
 previews publish none and show only the size).
 
@@ -155,6 +167,15 @@ a tool needs it and closes a minute after the last use: no streaming in the back
 | `send_to_printer` | Uploads the newest slice (the `.gcode.3mf` when the printer takes one) or a file; with `print`, starts it with the Send window's own plan (`device/print-plan.ts`: slot per filament, the printer's options, checks, start calls) | `print` only |
 | `printer_control` | print a file on it, pause, resume, stop, skip object, home, move, extrude, heat, U1 load / unload / pick / park a head | yes |
 | `printer_control` | motors off, heat off, fans, light, speed and flow %, a U1 head's filament type and colour | no |
+| `bridges` | The account's bridges (`/api/devices`, kind `bridge-agent`): running or not, version, `updateAvailable` (its build against the relay's `downloads.json`, as Printers & bridges) | |
+| `update_bridge` | The Device tab's Update now (`bridge.update`, over a link to the bridge itself, no printer): it downloads, checks the signature and restarts into the newest build (`apps/device-bridge/update.go`); not asked when it is already the newest or not running | yes |
+
+- **Bridge updates**: an older bridge may not pass on everything (errors from before the
+  add-on looked need `server.gcode_store`), so `printer_status` of a printer behind a bridge
+  adds `bridgeUpdate` when the relay has a newer build than the one the bridge reports,
+  telling Claude to offer `update_bridge`. Updating isn't refused while printing (like the
+  Device tab): the bridge only restarts, the print goes on; the add-on drops its open
+  connections to that bridge's printers and the next look opens new ones.
 
 - **Asking** (`asker` in `server.ts`) is MCP elicitation where the app has it: one Accept /
   Decline message on screen, every time, before anything is sent. Decline does nothing.
