@@ -86,8 +86,8 @@ const updateNote = (u: AddonUpdate) =>
   `Tell the person: a newer Cloud Slicer add-on is out (${u.newest}; this one is ${u.version}), with fixes. It doesn't update by itself. ${u.how}`;
 
 /** Once per run of the add-on, the first answer after a newer add-on is found says so, for Claude to pass on. */
-async function withUpdateNote<R extends { content: { type: 'text'; text: string }[] }>(r: R): Promise<R> {
-  const u = await updates.tellOnce();
+function withUpdateNote<R extends { content: { type: 'text'; text: string }[] }>(r: R): R {
+  const u = updates.tellOnce();
   return u ? { ...r, content: [...r.content, { type: 'text' as const, text: updateNote(u) }] } : r;
 }
 

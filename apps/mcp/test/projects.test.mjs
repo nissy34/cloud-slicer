@@ -59,6 +59,7 @@ async function connect(capabilities) {
         CLOUD_SLICER_SITE: `http://127.0.0.1:${site.address().port}`,
         CLOUD_SLICER_GOOGLE: `http://127.0.0.1:${google.address().port}`,
         CLOUD_SLICER_ACCOUNT_FILE: join(dir, 'account.json'),
+        CLOUD_SLICER_ADDON_RELEASE: 'http://127.0.0.1:9',
       },
       stderr: 'inherit',
     }),

@@ -43,7 +43,7 @@ async function connect(capabilities) {
     new StdioClientTransport({
       command: process.execPath,
       args: [resolve(here, '../dist/server.mjs')],
-      env: { ...process.env, CLOUD_SLICER_SITE: `http://127.0.0.1:${site.address().port}`, CLOUD_SLICER_ACCOUNT_FILE: join(dir, 'account.json'), CLOUD_SLICER_WAIT_MS: '1000' },
+      env: { ...process.env, CLOUD_SLICER_SITE: `http://127.0.0.1:${site.address().port}`, CLOUD_SLICER_ACCOUNT_FILE: join(dir, 'account.json'), CLOUD_SLICER_WAIT_MS: '1000', CLOUD_SLICER_ADDON_RELEASE: 'http://127.0.0.1:9' },
       stderr: 'inherit',
     }),
   );

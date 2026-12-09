@@ -297,9 +297,12 @@ export class Printers {
       throw new Error(`Say which bridge: ${all.map((b) => b.name).join(', ')}.`);
     }
     const w = which.trim().toLowerCase();
-    const found = all.find((b) => b.id === which || b.name.toLowerCase() === w) ?? all.find((b) => b.name.toLowerCase().includes(w));
-    if (!found) throw new Error(`No bridge called "${which}". The account has: ${all.map((b) => b.name).join(', ')}.`);
-    return found;
+    const exact = w && all.find((b) => b.id === which || b.name.toLowerCase() === w);
+    if (exact) return exact;
+    const near = w ? all.filter((b) => b.name.toLowerCase().includes(w)) : [];
+    if (near.length === 1) return near[0];
+    if (near.length > 1) throw new Error(`More than one bridge fits "${which}": say which, ${near.map((b) => b.name).join(', ')}.`);
+    throw new Error(`No bridge called "${which}". The account has: ${all.map((b) => b.name).join(', ')}.`);
   }
 
   /**
@@ -314,7 +317,9 @@ export class Printers {
     try {
       await link.open({ onMessage: () => {}, onClose: () => {}, onBridge: (s) => said(s) });
       // The relay says right away whether the bridge is connected to it.
-      const status = await Promise.race([first, new Promise<BridgeStatus>((ok) => setTimeout(() => ok({ agent: 'offline', printers: [] }), 10_000))]);
+      let timer: NodeJS.Timeout | undefined;
+      const status = await Promise.race([first, new Promise<BridgeStatus>((ok) => (timer = setTimeout(() => ok({ agent: 'offline', printers: [] }), 15_000)))]);
+      clearTimeout(timer);
       return await fn(link, status);
     } finally {
       link.close();
@@ -349,15 +354,19 @@ export class Printers {
    */
   async updateBridge(which: string | undefined, confirm: (what: string) => Promise<boolean>) {
     const b = await this.findBridge(which);
-    return this.withBridge(b, async (link, s) => {
-      const now = await this.describeBridge(b, s);
+    const running = (now: Awaited<ReturnType<Printers['describeBridge']>>) => {
       if (!now.running) throw new Error(`${b.name} isn't running, so it can't update. Start it on its computer (or printer) first.`);
-      if (now.updateAvailable === false) return { ...now, updating: false, note: 'Already the newest version.' };
-      const ok = await confirm(`Update the bridge "${b.name}" to the newest version? It restarts for a few seconds; a print that is running goes on.`);
-      if (!ok) return { bridge: b.name, updating: false, note: 'Not updated: the person did not say yes.' };
+      return now.updateAvailable !== false;
+    };
+    // Looked at, then asked with no link held open (the yes can take minutes), then looked at again and updated.
+    const before = await this.withBridge(b, (_, s) => this.describeBridge(b, s));
+    if (!running(before)) return { ...before, updating: false, note: 'Already the newest version.' };
+    const ok = await confirm(`Update the bridge "${b.name}" to the newest version? It restarts for a few seconds; a print that is running goes on.`);
+    if (!ok) return { bridge: b.name, updating: false, note: 'Not updated: the person did not say yes.' };
+    return this.withBridge(b, async (link, s) => {
+      if (!running(await this.describeBridge(b, s))) return { bridge: b.name, updating: false, note: 'Already the newest version.' };
+      // Open printer connections ride through the restart: the session reconnects when the bridge is back.
       const r = await link.manage<{ updating?: boolean; upToDate?: boolean; build?: number }>('bridge.update', {}, 6 * 60_000);
-      // Its printers' connections go with the restart; the next look opens new ones.
-      for (const [id, l] of this.live) if (l.printer.kind === 'bridge' && l.printer.bridgeId === b.bridgeId) this.drop(id);
       if (r.upToDate) return { bridge: b.name, updating: false, note: 'Already the newest version.' };
       return { bridge: b.name, updating: true, note: 'Downloaded and checked; it is restarting into the new version. Call bridges in a minute to see it running again.' };
     });

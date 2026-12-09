@@ -90,7 +90,7 @@ by itself only extensions from its own directory; one installed from a `.mcpb` s
 it is until a newer `.mcpb` is opened (Claude's help, checked 2026-12-09), so the add-on
 doesn't try to replace its own files. `pack.mjs` writes `version.json` (`{"version"}`)
 and CI uploads it to the same release. The add-on reads it as it starts and again every
-6 hours (offline: says nothing). When it is newer: the first tool answer of that run
+6 hours (a failed look tries again after 10 minutes; offline it says nothing). Tool answers never wait for it: they use what the last look found. When it is newer: the first tool answer of that run
 carries one more text, "Tell the person: a newer Cloud Slicer add-on is out ... Download
 <link> and open it", once per run; `account` always shows `addOn` (`version`, and
 `newest`, `download`, `how` when there is one). The link is the `.mcpb` when a
@@ -174,8 +174,9 @@ a tool needs it and closes a minute after the last use: no streaming in the back
   add-on looked need `server.gcode_store`), so `printer_status` of a printer behind a bridge
   adds `bridgeUpdate` when the relay has a newer build than the one the bridge reports,
   telling Claude to offer `update_bridge`. Updating isn't refused while printing (like the
-  Device tab): the bridge only restarts, the print goes on; the add-on drops its open
-  connections to that bridge's printers and the next look opens new ones.
+  Device tab): the bridge only restarts, the print goes on, and open printer connections
+  reconnect when it is back. The question is asked with no link held open (a yes can take
+  minutes); the bridge is looked at again after the yes, before `bridge.update`.
 
 - **Asking** (`asker` in `server.ts`) is MCP elicitation where the app has it: one Accept /
   Decline message on screen, every time, before anything is sent. Decline does nothing.

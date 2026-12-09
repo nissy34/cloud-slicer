@@ -17,7 +17,7 @@ let client;
 
 before(async () => {
   client = new Client({ name: 'test', version: '1' });
-  await client.connect(new StdioClientTransport({ command: process.execPath, args: [resolve(here, '../dist/server.mjs')], env: { ...process.env, HOME: out, CLOUD_SLICER_ACCOUNT_FILE: join(out, 'account.json') }, stderr: 'inherit' }));
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: [resolve(here, '../dist/server.mjs')], env: { ...process.env, HOME: out, CLOUD_SLICER_ACCOUNT_FILE: join(out, 'account.json'), CLOUD_SLICER_ADDON_RELEASE: 'http://127.0.0.1:9' }, stderr: 'inherit' }));
 });
 after(async () => {
   await client.close();
