@@ -17,11 +17,12 @@ import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readd
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FEED_URL, PACK_DIR, compareVersions, presetsVersion, readPack, supportsApp } from './preset-packs.mjs';
+import { FEED_URL, PACK_DIR, compareVersions, ownPresetsDir, presetsVersion, readPack, supportsApp } from './preset-packs.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const engineRoot = resolve(here, '../orcaslicer');
-const engineProfiles = join(engineRoot, 'resources/profiles');
+// Snapmaker Orca 2.4.3 and later keep their own presets in a submodule (preset-packs.mjs).
+const engineProfiles = ownPresetsDir(engineRoot) || join(engineRoot, 'resources/profiles');
 const VENDOR = 'Snapmaker';
 
 const [command, ...args] = process.argv.slice(2);

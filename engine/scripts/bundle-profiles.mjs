@@ -35,21 +35,25 @@ import { encodeBedMesh, readStl } from './bed-mesh.mjs';
 import { labelObjectsForKlipper } from './klipper-labels.mjs';
 import { plateInFileNames } from './plate-file-names.mjs';
 import { fillPlateTemps } from './plate-temps.mjs';
-import { packOverlay } from './preset-packs.mjs';
+import { ownPresetsDir, packOverlay, presetFiles } from './preset-packs.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 // ENGINE_FLAVOR=orca bundles upstream OrcaSlicer's presets instead.
 const root = resolve(here, process.env.ENGINE_FLAVOR === 'orca' ? '../orcaslicer-upstream/resources/profiles' : '../orcaslicer/resources/profiles');
+// Snapmaker Orca's own presets, kept outside resources/profiles since 2.4.3
+// (preset-packs.mjs ownPresetsDir); '' for an older one.
+const snapmakerOwn = ownPresetsDir(resolve(here, '../orcaslicer'));
 // Both engines draw the same bed for a printer: its files come from Snapmaker Orca
 // first (upstream's U1 bed is a 13 mm block, Snapmaker's a thin sheet), then from
-// upstream OrcaSlicer for what Snapmaker Orca lacks.
-const bedRoots = ['../orcaslicer/resources/profiles', '../orcaslicer-upstream/resources/profiles']
-  .map((r) => resolve(here, r))
-  .filter((r) => existsSync(r));
+// upstream OrcaSlicer for what Snapmaker Orca lacks. Snapmaker's printer models
+// are in its own presets, their bed files in resources/profiles.
+const bedRoots = [snapmakerOwn, resolve(here, '../orcaslicer/resources/profiles'), resolve(here, '../orcaslicer-upstream/resources/profiles')]
+  .filter((r) => r && existsSync(r));
 if (!bedRoots.includes(root)) bedRoots.push(root);
-// Snapmaker's latest preset pack, laid over Snapmaker Orca's presets as desktop
-// installs it (preset-packs.mjs). Upstream OrcaSlicer keeps its own presets.
-const overlay = process.env.ENGINE_FLAVOR === 'orca' ? {} : packOverlay(root);
+// Laid over Snapmaker Orca's presets: its own presets, then Snapmaker's latest
+// preset pack, as desktop installs it (preset-packs.mjs). Upstream OrcaSlicer
+// keeps its own presets.
+const overlay = process.env.ENGINE_FLAVOR === 'orca' ? {} : { ...(snapmakerOwn ? presetFiles(snapmakerOwn) : {}), ...packOverlay(snapmakerOwn || root) };
 const [outDir, ...vendorArgs] = process.argv.slice(2);
 if (!outDir) {
   console.error('usage: bundle-profiles.mjs <out-dir> [vendor ...]');
@@ -77,7 +81,7 @@ const readJson = (path) => {
 const slug = (s) => s.replace(/[^\w.-]+/g, '_');
 
 // Every vendor with an index file and a folder ("blacklist.json" has no folder).
-const allVendors = readdirSync(root)
+const allVendors = [...new Set([...readdirSync(root), ...Object.keys(overlay).filter((f) => !f.includes('/'))])]
   .filter((f) => f.endsWith('.json') && existsSync(join(root, f.slice(0, -5))) && statSync(join(root, f.slice(0, -5))).isDirectory())
   .map((f) => f.slice(0, -5))
   .sort((a, b) => a.localeCompare(b));
@@ -215,7 +219,7 @@ function vendorModels(vendor, files) {
   const covers = join(outDir, 'profiles/covers', slug(vendor));
   return (index.machine_model_list ?? [])
     .map(({ name: model, sub_path }) => {
-      const info = readJson(join(root, vendor, sub_path)) ?? {};
+      const info = readJson(overlay[`${vendor}/${sub_path}`] ?? join(root, vendor, sub_path)) ?? {};
       if (info.machine_tech && info.machine_tech !== 'FFF') return null;
       const presets = [...byName.values()].filter((p) => p.type === 'machine' && p.instantiation !== 'false' && value(p, 'printer_model') === model);
       if (!presets.length) return null;

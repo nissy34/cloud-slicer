@@ -42,7 +42,14 @@ Desktop Snapmaker Orca updates its Snapmaker presets apart from the app: it asks
 Snapmaker's feed (`https://meta-cfg.snapmaker.com/upgrade/profile/en/version.json`) and
 offers a "Configuration update" when the pack there is newer and supports the app's
 version. The packs are not in Snapmaker's GitHub repository, so the engine's source
-(`engine/orcaslicer`) only has the pack its release shipped with.
+(`engine/orcaslicer`) only has the pack its release shipped with. Since 2.4.3 that pack
+sits in a submodule of its own, `submodules/Profiles` ([Snapmaker/snapmaker-profiles](https://github.com/Snapmaker/snapmaker-profiles):
+`Snapmaker.json` and `Snapmaker/{filament,machine,process}`; pictures and beds stay in
+`resources/profiles/Snapmaker`). Desktop's build copies it back into `resources/profiles`;
+we leave the engine's checkout alone and read it from there: `ownPresetsDir` in
+`engine/scripts/preset-packs.mjs` fetches its pinned commit (shallow) the first time
+`bundle-profiles.mjs` or `snapmaker-presets.mjs` needs it, and both use it in place of
+the engine's own Snapmaker files.
 
 We keep the latest pack in `engine/presets/snapmaker/`: `pack.json` (version, zip URL, the
 zip's SHA-256, the app versions it supports, Snapmaker's change notes) and the pack's

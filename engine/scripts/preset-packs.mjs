@@ -10,12 +10,61 @@
 // bundle-profiles.mjs lays them over the engine's presets; snapmaker-presets.mjs
 // fetches a new pack. Presets aren't part of the engine build (engine-key.mjs),
 // so a new pack needs no engine build.
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const FEED_URL = 'https://meta-cfg.snapmaker.com/upgrade/profile/en/version.json';
 export const PACK_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../presets/snapmaker');
+// Where Snapmaker Orca 2.4.3 and later keep their own presets (below).
+export const OWN_PRESETS = 'submodules/Profiles';
+
+/**
+ * Snapmaker Orca 2.4.3 moved its own presets (Snapmaker.json and
+ * Snapmaker/{filament,machine,process}) out of resources/profiles into a
+ * submodule of its own, OWN_PRESETS (Snapmaker/snapmaker-profiles); the
+ * pictures and beds stay in resources/profiles/Snapmaker. Desktop's build copies
+ * them back (cmake/SyncSnapmakerProfiles.cmake); we read them from there and
+ * leave the engine's checkout as it is. Returns that folder, fetching the
+ * pinned commit (shallow) the first time, or '' for an engine without it
+ * (older Snapmaker Orca, upstream OrcaSlicer) or one that isn't checked out.
+ */
+export function ownPresetsDir(engineDir) {
+  const dir = join(engineDir, OWN_PRESETS);
+  if (existsSync(join(dir, 'Snapmaker.json'))) return dir;
+  // Its own repository only: a git command in a folder without one would act on ours.
+  if (!existsSync(join(engineDir, '.git'))) return '';
+  const git = (args, cwd = engineDir) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const sha = git(['ls-tree', 'HEAD', OWN_PRESETS]).split(/\s+/)[2];
+  if (!sha) return '';
+  const modules = git(['show', 'HEAD:.gitmodules']);
+  const section = modules.split(/^\[submodule /m).find((s) => s.startsWith(`"${OWN_PRESETS}"`)) ?? '';
+  const url = /^\s*url\s*=\s*(\S+)/m.exec(section)?.[1];
+  if (!url) throw new Error(`no url for ${OWN_PRESETS} in ${engineDir}/.gitmodules`);
+  console.log(`preset-packs: fetching ${OWN_PRESETS} at ${sha.slice(0, 12)} (shallow)`);
+  mkdirSync(dir, { recursive: true });
+  if (!existsSync(join(dir, '.git'))) git(['init', '-q'], dir);
+  git(['fetch', '-q', '--depth', '1', url, sha], dir);
+  git(['checkout', '-q', 'FETCH_HEAD'], dir);
+  if (!existsSync(join(dir, 'Snapmaker.json'))) throw new Error(`${dir} has no Snapmaker.json`);
+  return dir;
+}
+
+/** The preset files (.json) in a preset folder, as { "<path under it>": "<file on disk>" }. */
+export function presetFiles(dir, skip = '') {
+  const files = {};
+  const walk = (d) => {
+    for (const name of readdirSync(d)) {
+      if (name === '.git') continue;
+      const p = join(d, name);
+      if (statSync(p).isDirectory()) walk(p);
+      else if (name.endsWith('.json') && p !== skip) files[relative(dir, p).split('\\').join('/')] = p;
+    }
+  };
+  walk(dir);
+  return files;
+}
 
 /** Compares Snapmaker versions like "02.03.04.05" or "2.4.1" number by number: <0, 0 or >0. */
 export function compareVersions(a, b) {
@@ -63,14 +112,5 @@ export function packOverlay(root, dir = PACK_DIR) {
   if (engine && compareVersions(engine, pack.version) >= 0) {
     throw new Error(`the engine ships ${pack.vendor} presets ${engine}, the preset pack in ${relative(process.cwd(), dir) || dir} is ${pack.version}: delete the pack folder`);
   }
-  const files = {};
-  const walk = (d) => {
-    for (const name of readdirSync(d)) {
-      const p = join(d, name);
-      if (statSync(p).isDirectory()) walk(p);
-      else if (name.endsWith('.json') && p !== join(dir, 'pack.json')) files[relative(dir, p).split('\\').join('/')] = p;
-    }
-  };
-  walk(dir);
-  return files;
+  return presetFiles(dir, join(dir, 'pack.json'));
 }

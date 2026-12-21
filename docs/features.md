@@ -7,7 +7,7 @@ A short tour of what Cloud Slicer does. Every option, key and limit:
 ## Slicing
 
 - The real OrcaSlicer engine, running in your browser tab: G-code like desktop's.
-- Two engines, picked per project: **Snapmaker Orca 2.4.1** or **OrcaSlicer 2.5**.
+- Two engines, picked per project: **Snapmaker Orca 2.4.3** or **OrcaSlicer 2.5**.
 - Opens STL, OBJ, AMF, STEP and 3MF, including Bambu Studio projects with painted colours.
 - Slicing runs in the background, can be cancelled, and each plate keeps its own slice.
 - Warnings like desktop's: objects off the plate, empty layers, collisions, risky settings.
