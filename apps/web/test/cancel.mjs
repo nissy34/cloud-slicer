@@ -103,7 +103,8 @@ try {
   const layersAt028 = await layers();
   expect(layersAt028 < layersAt020, `new slice uses the new layer height (${layersAt028} vs ${layersAt020} layers)`);
   await prepare();
-  await change('0.2');
+  // Thin layers: a slice long enough for the colour pop-up (a 0.2 mm one can end first).
+  await change('0.12');
 
   // An edit the engine makes (the filament colour) also stops a running slice.
   await sliceButton.click();
