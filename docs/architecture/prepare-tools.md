@@ -96,6 +96,8 @@ Desktop Orca's Prepare tools, one by one, each backed by Orca's own code.
   `can_smooth_mesh`); past 1 million triangles it asks first. OrcaSlicer's version hands
   any mesh to igl::loop, which crashes on repeated faces or an edge shared by three
   faces, so the upstream engine first runs Snapmaker 2.4.3's clean-up and refuses those.
+  libigl runs its loops one at a time here (`IGL_PARALLEL_FOR_FORCE_SERIAL`): its own
+  threads found no free browser worker after Simplify, and Subdivide never finished.
 - Mesh boolean: the toolbar's card is desktop's (two parts). The object menu's "Mesh
   boolean" joins all the object's parts into one in a single step (greyed out with one
   part); negative parts and modifiers stay. The engine takes `b = -1` for "all the other

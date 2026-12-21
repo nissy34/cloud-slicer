@@ -439,23 +439,33 @@ try {
     await page.getByRole('region', { name: 'Simplify' }).getByRole('button', { name: 'Done' }).click();
     console.log('Simplify model opens the Simplify panel');
 
-    // Subdivide mesh: four triangles for one, and Ctrl+Z brings the old mesh back.
+    // Subdivide mesh on the small tetrahedron (Simplify's preview of a subdivided
+    // boat takes minutes): four triangles for one, and Ctrl+Z brings the old mesh back.
     {
-      const { panel, now: plain } = await triangles();
-      await panel.getByRole('button', { name: 'Done' }).click();
-      await more(0).click();
+      // Its triangles, from Simplify model's panel.
+      const count = async () => {
+        await more(1).click();
+        await objectMenu.getByRole('menuitem', { name: 'Simplify model' }).click();
+        const panel = page.getByRole('region', { name: 'Simplify' });
+        await page.waitForFunction(() => /→/.test(document.querySelector('[aria-label="Triangles"]')?.textContent ?? ''), null, { timeout: 60000 });
+        const n = Number((await panel.getByLabel('Triangles').innerText()).match(/([\d,]+) triangles/)[1].replace(/,/g, ''));
+        await panel.getByRole('button', { name: 'Done' }).click();
+        return n;
+      };
+      const plain = await count();
+      await more(1).click();
       await objectMenu.getByRole('menuitem', { name: 'Subdivide mesh (loses paint)' }).click();
       await objectMenu.waitFor({ state: 'detached' });
-      await page.waitForTimeout(500);
-      await page.getByText(/^Subdivide mesh/).waitFor({ state: 'hidden', timeout: 120000 }).catch(() => {});
-      const { panel: p2, now: finer } = await triangles();
+      // Done once the project has the new mesh (the menu's request ends in a new project).
+      await page.waitForTimeout(1500);
+      await page.getByTestId('actionbar').getByText('Subdivide mesh…').waitFor({ state: 'hidden', timeout: 120000 });
+      const finer = await count();
       if (finer !== plain * 4) fail(`subdivide should make four triangles of each: ${plain} -> ${finer}`);
-      await p2.getByRole('button', { name: 'Done' }).click();
       await page.locator('body').press('Control+z');
       await page.waitForTimeout(500);
-      const { panel: p3, now: back } = await triangles();
+      const back = await count();
       if (back !== plain) fail(`undo should bring the old mesh back: ${back} vs ${plain}`);
-      await p3.getByRole('button', { name: 'Done' }).click();
+      await objectRows(page).first().locator('.object-name').click();
       console.log(`subdivide: ${plain} -> ${finer} triangles, undo brings ${back} back`);
     }
 
