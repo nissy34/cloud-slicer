@@ -221,12 +221,30 @@ std::string paint(int plate, const std::string& optionsJson) {
                 for (ModelVolume* v : objectOfHit(*hit)->volumes) {
                     if (!v->is_model_part()) continue;
                     const Transform3d m = hit->inst->get_matrix() * v->get_matrix();
+                    const Vec3f camera = (m.inverse() * (hit->trafo * hit->camera.cast<double>())).cast<float>();
+#if ENGINE_UPSTREAM
                     const int facet = v == hit->volume ? hit->facet : facetInBand(*v, m, bottom, bottom + height);
                     if (facet < 0) continue;
                     TriangleSelector& sel = selectorOf(*v, kind);
-                    const Vec3f camera = (m.inverse() * (hit->trafo * hit->camera.cast<double>())).cast<float>();
                     sel.select_patch(facet, TriangleSelector::SinglePointCursor::cursor_factory(bottom, camera, height, m, clipOf(m)), newState,
                                      hit->inst->get_matrix_no_offset() * v->get_matrix_no_offset(), true, overhangs);
+#else
+                    // Snapmaker Orca 2.4.3 paints a height range on the part's facets in
+                    // the band (an index by height), not by walking from one facet:
+                    // select_patch no longer takes a height range.
+                    TriangleSelector::HeightRangeIndex index;
+                    index.Build(v->mesh(), m);
+                    const std::vector<uint32_t>& roots = index.Query(bottom, bottom + height);
+                    if (roots.empty()) continue;
+                    TriangleSelector& sel = selectorOf(*v, kind);
+                    TriangleSelector::HeightRangeSelectionOptions options;
+                    options.state = newState;
+                    options.transformNoTranslate = hit->inst->get_matrix_no_offset() * v->get_matrix_no_offset();
+                    options.triangleSplitting = true;
+                    options.highlightByAngleDeg = overhangs;
+                    options.rootZSpans = &index.GetRootZSpans();
+                    sel.SelectHeightRange(roots, std::make_unique<TriangleSelector::HeightRange>(bottom, camera, height, m, clipOf(m)), options);
+#endif
                     commit(*v, kind);
                 }
                 if (std::find(painted.begin(), painted.end(), hit->object) == painted.end()) painted.push_back(hit->object);
