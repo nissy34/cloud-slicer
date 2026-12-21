@@ -32,6 +32,10 @@
     "sendShort": "傳送",
     "simplify": "簡化模型",
     "blockedTip": "逐個物件列印時，工具頭會撞到物件：請見此按鈕旁的訊息",
-    "upToDateTip": "已切片。變更任何內容後即可重新切片。"
+    "upToDateTip": "已切片。變更任何內容後即可重新切片。",
+    "sliceMenu": "更多切片方式",
+    "sliceAll": "全部切片",
+    "sliceAllTip": "依次切片尚未切片的 {{count}} 個盤。",
+    "allSliced": "所有盤都已切片。"
   }
 }

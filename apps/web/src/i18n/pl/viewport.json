@@ -13,6 +13,8 @@
     "ownSettingsTip": "Ta płyta ma własne ustawienia",
     "ownSettings": "ma własne ustawienia",
     "plateSettings": "Ustawienia płyty",
-    "plateNSettings": "Ustawienia płyty {{n}}"
+    "plateNSettings": "Ustawienia płyty {{n}}",
+    "allPlates": "Wszystkie płyty",
+    "allPlatesTip": "Filament, czas i koszt wszystkich płyt razem; tnie płyty jeszcze niepocięte."
   }
 }

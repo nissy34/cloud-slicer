@@ -51,6 +51,9 @@
     "total": "Guztira",
     "totalTime": "Denbora guztira",
     "typesHidden_one": "Lerro mota 1 ezkutatuta.",
-    "typesHidden_other": "{{count}} lerro mota ezkutatuta."
+    "typesHidden_other": "{{count}} lerro mota ezkutatuta.",
+    "allPlatesTitle": "Plaka guztiak",
+    "platesSliced": "{{count}} plaketatik {{sliced}} xerratuta",
+    "sliceAll": "Xerratu dena"
   }
 }

@@ -33,6 +33,10 @@
     "sendShort": "Send",
     "simplify": "Simplify model",
     "blockedTip": "Printing object by object, the tool head would hit an object: see the message beside this button",
-    "upToDateTip": "Already sliced. Change something to slice again."
+    "upToDateTip": "Already sliced. Change something to slice again.",
+    "sliceMenu": "More ways to slice",
+    "sliceAll": "Slice all",
+    "sliceAllTip": "Slices the {{count}} plates not sliced yet, one after another.",
+    "allSliced": "Every plate is sliced."
   }
 }

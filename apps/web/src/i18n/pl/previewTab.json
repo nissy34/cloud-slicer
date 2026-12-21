@@ -53,6 +53,9 @@
     "typesHidden_one": "Ukryto 1 typ linii.",
     "typesHidden_few": "Ukryto {{count}} typy linii.",
     "typesHidden_many": "Ukryto {{count}} typów linii.",
-    "typesHidden_other": "Ukryto {{count}} typu linii."
+    "typesHidden_other": "Ukryto {{count}} typu linii.",
+    "allPlatesTitle": "Wszystkie płyty",
+    "platesSliced": "Pocięto {{sliced}} z {{count}} płyt",
+    "sliceAll": "Potnij wszystko"
   }
 }

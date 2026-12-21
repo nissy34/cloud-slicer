@@ -52,6 +52,9 @@
     "totalTime": "זמן כולל",
     "typesHidden_one": "סוג קו אחד מוסתר.",
     "typesHidden_two": "שני סוגי קווים מוסתרים.",
-    "typesHidden_other": "{{count}} סוגי קווים מוסתרים."
+    "typesHidden_other": "{{count}} סוגי קווים מוסתרים.",
+    "allPlatesTitle": "כל המשטחים",
+    "platesSliced": "{{sliced}} מתוך {{count}} משטחים נפרסו",
+    "sliceAll": "פריסת הכול"
   }
 }

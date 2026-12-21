@@ -52,6 +52,9 @@
     "totalTime": "Durée totale",
     "typesHidden_one": "1 type de ligne masqué.",
     "typesHidden_many": "{{count}} types de ligne masqués.",
-    "typesHidden_other": "{{count}} types de ligne masqués."
+    "typesHidden_other": "{{count}} types de ligne masqués.",
+    "allPlatesTitle": "Tous les plateaux",
+    "platesSliced": "{{sliced}} plateaux sur {{count}} découpés",
+    "sliceAll": "Tout découper"
   }
 }

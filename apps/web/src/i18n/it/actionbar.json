@@ -34,6 +34,10 @@
     "simplify": "Semplifica modello",
     "blockedTip": "Stampando oggetto per oggetto, la testina urterebbe un oggetto: vedi il messaggio accanto a questo pulsante",
     "upToDateTip": "Già elaborato. Modifica qualcosa per elaborare di nuovo.",
-    "warnings_many": "{{count}} avvisi"
+    "warnings_many": "{{count}} avvisi",
+    "sliceMenu": "Altri modi di slicing",
+    "sliceAll": "Slice di tutto",
+    "sliceAllTip": "Esegue lo slicing dei {{count}} piatti non ancora elaborati, uno dopo l'altro.",
+    "allSliced": "Tutti i piatti sono stati elaborati."
   }
 }

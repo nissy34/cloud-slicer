@@ -22,6 +22,7 @@ sliced yet and a Slice plate button.
 | Drawing (beads, shader hides line types) | `components/Preview.tsx` |
 | Layer slider items | `components/LayerCodes.tsx`, `lib/layerCodes.ts`, engine `plateAction` `layerCodes` |
 | Warnings after a slice, objects outside the plate | `lib/outside.ts`, `components/ActionBar.tsx` |
+| All plates' totals, Slice all | `lib/all-plates.ts`, `AllPlatesStats` in `components/Preview.tsx`, `PlateTabs` in `components/Viewport.tsx`, store `sliceAll` |
 
 ## How it flows
 
@@ -59,6 +60,15 @@ come from the statistics Orca writes at the end of the file. The engine's own
   files several times slower.
 - Toolpaths outside the build volume can't be downloaded or sent, as on desktop.
 - Layer codes are kept per plate in the project.
+- All plates (desktop's "Statistics of All Plates", Snapmaker Orca 2.4.3's Total row
+  included): with more than one plate to print, Preview's plate list starts with an
+  "All plates · sliced/plates" item. Picked, it shows each filament's model, support,
+  flushed and tower use added up over every plate's slice (the slices' `filamentParts`),
+  a Total row, and the total time and cost. Picking it while plates are unsliced runs
+  Slice all, as desktop's item does. Slice all (also in the Slice button's arrow menu,
+  desktop's Slice menu) shows each unsliced plate in turn and slices it (its pictures come
+  from the view), stops at a failed or cancelled plate, and ends on the totals. Empty
+  plates and objects off every plate don't count.
 - Unsliced plate: the models come from the same preview mesh Prepare draws (only the shown
   plate), see-through with no depth writes. The line's Slice button is hidden on a phone,
   where the Slice bar sits right under the 3D view. An empty plate, or no project, still
@@ -71,7 +81,7 @@ is what keeps big prints inside a phone's memory ([engine](engine.md#why)).
 
 ## Tests
 
-`preview-views.mjs`, `layer-codes.mjs`, `warnings.mjs`, `plate-switch.mjs` (unsliced plate); unit tests `gcode.test.ts`,
+`preview-views.mjs`, `layer-codes.mjs`, `warnings.mjs`, `plate-switch.mjs` (unsliced plate), `all-plates.mjs`; unit tests `gcode.test.ts`, `all-plates.test.ts`,
 `preview-colours.test.ts`, `layerCodes.test.ts`.
 
 ## Open

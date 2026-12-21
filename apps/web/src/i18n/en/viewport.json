@@ -13,6 +13,8 @@
     "ownSettingsTip": "This plate has settings of its own",
     "ownSettings": "has its own settings",
     "plateSettings": "Plate settings",
-    "plateNSettings": "Plate {{n}} settings"
+    "plateNSettings": "Plate {{n}} settings",
+    "allPlates": "All plates",
+    "allPlatesTip": "Filament, time and cost of all plates together; slices the plates not sliced yet."
   }
 }

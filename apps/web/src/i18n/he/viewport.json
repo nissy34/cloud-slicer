@@ -13,6 +13,8 @@
     "ownSettingsTip": "למשטח הזה יש הגדרות משלו",
     "ownSettings": "יש לו הגדרות משלו",
     "plateSettings": "הגדרות המשטח",
-    "plateNSettings": "הגדרות משטח {{n}}"
+    "plateNSettings": "הגדרות משטח {{n}}",
+    "allPlates": "כל המשטחים",
+    "allPlatesTip": "פילמנט, זמן ועלות של כל המשטחים יחד; פורס את המשטחים שעוד לא נפרסו."
   }
 }

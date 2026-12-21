@@ -13,6 +13,8 @@
     "ownSettingsTip": "Esta placa tem configurações próprias",
     "ownSettings": "tem configurações próprias",
     "plateSettings": "Configurações da placa",
-    "plateNSettings": "Configurações da placa {{n}}"
+    "plateNSettings": "Configurações da placa {{n}}",
+    "allPlates": "Todas as placas",
+    "allPlatesTip": "Filamento, tempo e custo de todas as placas juntas; fatia as placas ainda não fatiadas."
   }
 }

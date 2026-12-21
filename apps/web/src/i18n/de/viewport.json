@@ -13,6 +13,8 @@
     "ownSettingsTip": "Diese Platte hat eigene Einstellungen",
     "ownSettings": "hat eigene Einstellungen",
     "plateSettings": "Platteneinstellungen",
-    "plateNSettings": "Einstellungen von Platte {{n}}"
+    "plateNSettings": "Einstellungen von Platte {{n}}",
+    "allPlates": "Alle Platten",
+    "allPlatesTip": "Filament, Zeit und Kosten aller Platten zusammen; slict die noch nicht gesliceten Platten."
   }
 }

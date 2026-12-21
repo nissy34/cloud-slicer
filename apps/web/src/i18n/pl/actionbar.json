@@ -35,6 +35,10 @@
     "sendShort": "Wyślij",
     "simplify": "Uprość model",
     "blockedTip": "Przy druku obiekt po obiekcie głowica uderzyłaby w obiekt: zobacz komunikat obok tego przycisku",
-    "upToDateTip": "Już pocięte. Zmień coś, aby pociąć ponownie."
+    "upToDateTip": "Już pocięte. Zmień coś, aby pociąć ponownie.",
+    "sliceMenu": "Więcej sposobów cięcia",
+    "sliceAll": "Potnij wszystko",
+    "sliceAllTip": "Tnie po kolei {{count}} jeszcze niepociętych płyt.",
+    "allSliced": "Wszystkie płyty są pocięte."
   }
 }

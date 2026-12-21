@@ -34,6 +34,10 @@
     "sendShort": "Enviar",
     "simplify": "Simplificar modelo",
     "blockedTip": "Al imprimir objeto por objeto, el cabezal chocaría con un objeto: vea el mensaje junto a este botón",
-    "upToDateTip": "Ya está laminado. Cambie algo para laminar de nuevo."
+    "upToDateTip": "Ya está laminado. Cambie algo para laminar de nuevo.",
+    "sliceMenu": "Más formas de laminar",
+    "sliceAll": "Laminar todo",
+    "sliceAllTip": "Lamina una tras otra las {{count}} placas aún sin laminar.",
+    "allSliced": "Todas las placas están laminadas."
   }
 }

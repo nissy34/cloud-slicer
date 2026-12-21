@@ -51,6 +51,9 @@
     "total": "Total",
     "totalTime": "Total time",
     "typesHidden_one": "1 line type hidden.",
-    "typesHidden_other": "{{count}} line types hidden."
+    "typesHidden_other": "{{count}} line types hidden.",
+    "allPlatesTitle": "All plates",
+    "platesSliced": "{{sliced}} of {{count}} plates sliced",
+    "sliceAll": "Slice all"
   }
 }

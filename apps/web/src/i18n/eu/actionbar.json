@@ -33,6 +33,10 @@
     "sendShort": "Bidali",
     "simplify": "Sinplifikatu eredua",
     "blockedTip": "Objektuz objektu inprimatzean, erreminta-buruak objektu bati joko lioke: ikusi botoi honen ondoko mezua",
-    "upToDateTip": "Xerratuta dago jada. Aldatu zerbait berriro xerratzeko."
+    "upToDateTip": "Xerratuta dago jada. Aldatu zerbait berriro xerratzeko.",
+    "sliceMenu": "Xerratzeko beste modu batzuk",
+    "sliceAll": "Xerratu dena",
+    "sliceAllTip": "Oraindik xerratu gabeko {{count}} plakak xerratzen ditu, bata bestearen atzetik.",
+    "allSliced": "Plaka guztiak xerratuta daude."
   }
 }

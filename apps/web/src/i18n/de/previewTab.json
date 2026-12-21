@@ -51,6 +51,9 @@
     "total": "Gesamt",
     "totalTime": "Gesamtzeit",
     "typesHidden_one": "1 Linientyp ausgeblendet.",
-    "typesHidden_other": "{{count}} Linientypen ausgeblendet."
+    "typesHidden_other": "{{count}} Linientypen ausgeblendet.",
+    "allPlatesTitle": "Alle Platten",
+    "platesSliced": "{{sliced}} von {{count}} Platten gesliced",
+    "sliceAll": "Alle slicen"
   }
 }

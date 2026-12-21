@@ -50,6 +50,9 @@
     "toolpathsWhenDone": "끝나면 여기에 툴패스가 표시됩니다.",
     "total": "합계",
     "totalTime": "총 시간",
-    "typesHidden_other": "선 종류 {{count}}개 숨김."
+    "typesHidden_other": "선 종류 {{count}}개 숨김.",
+    "allPlatesTitle": "모든 플레이트",
+    "platesSliced": "{{count}}개 중 {{sliced}}개 플레이트 슬라이스됨",
+    "sliceAll": "모두 슬라이스"
   }
 }

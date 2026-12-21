@@ -33,6 +33,10 @@
     "sendShort": "Versturen",
     "simplify": "Model vereenvoudigen",
     "blockedTip": "Bij voorwerp-voor-voorwerp printen zou de printkop een voorwerp raken: zie het bericht naast deze knop",
-    "upToDateTip": "Al geslicet. Wijzig iets om opnieuw te slicen."
+    "upToDateTip": "Al geslicet. Wijzig iets om opnieuw te slicen.",
+    "sliceMenu": "Meer manieren om te slicen",
+    "sliceAll": "Alles slicen",
+    "sliceAllTip": "Slicet de {{count}} nog niet gesliceerde platen na elkaar.",
+    "allSliced": "Alle platen zijn gesliced."
   }
 }

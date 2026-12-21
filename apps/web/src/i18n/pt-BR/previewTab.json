@@ -52,6 +52,9 @@
     "totalTime": "Tempo total",
     "typesHidden_one": "1 tipo de linha oculto.",
     "typesHidden_many": "{{count}} tipos de linha ocultos.",
-    "typesHidden_other": "{{count}} tipos de linha ocultos."
+    "typesHidden_other": "{{count}} tipos de linha ocultos.",
+    "allPlatesTitle": "Todas as placas",
+    "platesSliced": "{{sliced}} de {{count}} placas fatiadas",
+    "sliceAll": "Fatiar tudo"
   }
 }

@@ -13,6 +13,8 @@
     "ownSettingsTip": "Den här plattan har egna inställningar",
     "ownSettings": "har egna inställningar",
     "plateSettings": "Plattinställningar",
-    "plateNSettings": "Inställningar för platta {{n}}"
+    "plateNSettings": "Inställningar för platta {{n}}",
+    "allPlates": "Alla plattor",
+    "allPlatesTip": "Filament, tid och kostnad för alla plattor tillsammans; slicar de plattor som inte är slicade än."
   }
 }

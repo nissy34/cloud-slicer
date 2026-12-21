@@ -50,6 +50,9 @@
     "toolpathsWhenDone": "完了すると、ここにツールパスが表示されます。",
     "total": "合計",
     "totalTime": "合計時間",
-    "typesHidden_other": "{{count}} 個のラインタイプを非表示にしています。"
+    "typesHidden_other": "{{count}} 個のラインタイプを非表示にしています。",
+    "allPlatesTitle": "すべてのプレート",
+    "platesSliced": "{{count}} 枚中 {{sliced}} 枚スライス済み",
+    "sliceAll": "すべてスライス"
   }
 }

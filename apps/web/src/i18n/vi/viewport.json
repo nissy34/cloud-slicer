@@ -13,6 +13,8 @@
     "ownSettingsTip": "Plate này có cài đặt riêng",
     "ownSettings": "có cài đặt riêng",
     "plateSettings": "Cài đặt plate",
-    "plateNSettings": "Cài đặt plate {{n}}"
+    "plateNSettings": "Cài đặt plate {{n}}",
+    "allPlates": "Tất cả các bàn",
+    "allPlatesTip": "Sợi in, thời gian và chi phí của tất cả các bàn cộng lại; cắt lớp các bàn chưa được cắt lớp."
   }
 }

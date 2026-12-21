@@ -13,6 +13,8 @@
     "ownSettingsTip": "Cette plaque a ses propres réglages",
     "ownSettings": "a ses propres réglages",
     "plateSettings": "Réglages de la plaque",
-    "plateNSettings": "Réglages de la plaque {{n}}"
+    "plateNSettings": "Réglages de la plaque {{n}}",
+    "allPlates": "Tous les plateaux",
+    "allPlatesTip": "Filament, temps et coût de tous les plateaux ensemble ; découpe les plateaux pas encore découpés."
   }
 }

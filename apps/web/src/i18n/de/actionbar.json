@@ -33,6 +33,10 @@
     "sendShort": "Senden",
     "simplify": "Modell vereinfachen",
     "blockedTip": "Beim Drucken Objekt für Objekt würde der Werkzeugkopf an ein Objekt stoßen: Siehe die Meldung neben dieser Schaltfläche",
-    "upToDateTip": "Bereits geslict. Ändern Sie etwas, um erneut zu slicen."
+    "upToDateTip": "Bereits geslict. Ändern Sie etwas, um erneut zu slicen.",
+    "sliceMenu": "Weitere Slice-Optionen",
+    "sliceAll": "Alle slicen",
+    "sliceAllTip": "Slict die {{count}} noch nicht gesliceten Platten nacheinander.",
+    "allSliced": "Alle Platten sind gesliced."
   }
 }

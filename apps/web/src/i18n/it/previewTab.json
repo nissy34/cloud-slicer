@@ -52,6 +52,9 @@
     "totalTime": "Tempo totale",
     "typesHidden_one": "1 tipo di linea nascosto.",
     "typesHidden_other": "{{count}} tipi di linea nascosti.",
-    "typesHidden_many": "{{count}} tipi di linea nascosti."
+    "typesHidden_many": "{{count}} tipi di linea nascosti.",
+    "allPlatesTitle": "Tutti i piatti",
+    "platesSliced": "{{sliced}} piatti su {{count}} elaborati",
+    "sliceAll": "Slice di tutto"
   }
 }

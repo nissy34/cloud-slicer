@@ -13,6 +13,8 @@
     "ownSettingsTip": "Questo piatto ha impostazioni proprie",
     "ownSettings": "ha impostazioni proprie",
     "plateSettings": "Impostazioni del piatto",
-    "plateNSettings": "Impostazioni del piatto {{n}}"
+    "plateNSettings": "Impostazioni del piatto {{n}}",
+    "allPlates": "Tutti i piatti",
+    "allPlatesTip": "Filamento, tempo e costo di tutti i piatti insieme; elabora i piatti non ancora elaborati."
   }
 }

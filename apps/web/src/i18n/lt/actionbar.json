@@ -35,6 +35,10 @@
     "sendShort": "Siųsti",
     "simplify": "Supaprastinti modelį",
     "blockedTip": "Spausdinant objektą po objekto, spausdinimo galvutė atsitrenktų į objektą: žr. pranešimą šalia šio mygtuko",
-    "upToDateTip": "Jau išsluoksniuota. Pakeiskite ką nors, kad sluoksniuotumėte iš naujo."
+    "upToDateTip": "Jau išsluoksniuota. Pakeiskite ką nors, kad sluoksniuotumėte iš naujo.",
+    "sliceMenu": "Daugiau sluoksniavimo būdų",
+    "sliceAll": "Sluoksniuoti viską",
+    "sliceAllTip": "Vieną po kitos sluoksniuoja {{count}} dar nesluoksniuotas plokštes.",
+    "allSliced": "Visos plokštės sluoksniuotos."
   }
 }

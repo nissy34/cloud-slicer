@@ -16,6 +16,7 @@ import { layerTexture, type LayerProfile } from '../lib/layers';
 import { KIND_COLOURS, partAt, partRanges, volumeMeshes } from '../lib/volumes';
 import { onPlate } from '../lib/plateMenu';
 import { plateBounds } from '../lib/outside';
+import { allPlates, showAllPlates } from '../lib/all-plates';
 import { hasPlateSettings } from '../lib/plate-settings';
 import { unprintableTriangles, UNPRINTABLE } from '../lib/printable';
 import { cutCentre, cutNormal, cutOutline, cutQuaternion, grooveSurface, planeSpot, positionRange, rotationOf, SIDES, spotPoint, type CutRotation } from '../lib/cut';
@@ -2164,20 +2165,52 @@ const PLATE_SETTINGS_ICON = (
   </svg>
 );
 
-export function PlateTabs() {
+export function PlateTabs({ withAll = false }: { withAll?: boolean }) {
   const { t } = useTranslation();
   const project = useSlicer((s) => s.project);
-  const plate = useSlicer((s) => s.plate);
+  const shownPlate = useSlicer((s) => s.plate);
   const setPlate = useSlicer((s) => s.setPlate);
   const marks = usePlateMarks();
   const openSettings = useSlicer((s) => s.openPlateSettings);
+  // Preview's first item, desktop's all-plates statistics: how many plates are sliced, and picking it slices the rest.
+  const slices = useSlicer((s) => s.slices);
+  const all = withAll && showAllPlates(project) ? allPlates(project, slices) : null;
+  const allShown = useSlicer((s) => s.allPlatesShown) && !!all;
+  const slicing = useSlicer((s) => s.job.kind === 'slicing');
   if (!project || project.plates.length < 2) return null;
+  const plate = allShown ? -1 : shownPlate;
   // Desktop's plate icons: a gear on the shown plate opens its Plate settings; a dot marks plates with their own.
   return (
     <div className="plate-tabs" role="tablist" aria-label={t('viewport.plates')}>
+      {all && (
+        <span className={allShown ? 'plate-tab active' : 'plate-tab'}>
+          <button
+            role="tab"
+            aria-selected={allShown}
+            className={allShown ? 'plate active' : 'plate'}
+            title={t('viewport.allPlatesTip')}
+            onClick={() => {
+              const s = useSlicer.getState();
+              s.showAllPlates(true);
+              if (all.sliced.length < all.plates.length && !slicing && s.engine === 'ready') void s.sliceAll();
+            }}
+          >
+            {t('viewport.allPlates')}
+            <span className="muted"> · {all.sliced.length}/{all.plates.length}</span>
+          </button>
+        </span>
+      )}
       {project.plates.map((p) => (
         <span key={p.index} className={p.index === plate ? 'plate-tab active' : 'plate-tab'}>
-          <button role="tab" aria-selected={p.index === plate} className={p.index === plate ? 'plate active' : 'plate'} onClick={() => void setPlate(p.index)}>
+          <button
+            role="tab"
+            aria-selected={p.index === plate}
+            className={p.index === plate ? 'plate active' : 'plate'}
+            onClick={() => {
+              useSlicer.getState().showAllPlates(false);
+              void setPlate(p.index);
+            }}
+          >
             <MarkIcon mark={marks[p.index]} onOpen={() => usePrints.getState().openHistory(p.index)} />
             {p.index + 1}
             {p.name ? ` ${p.name}` : ''}

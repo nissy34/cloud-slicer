@@ -13,7 +13,9 @@ import { LIGHT_TRIANGLES, triangleCount } from '../lib/simplify';
 import { useProjects } from '../state/projects';
 import { useObjectsOutside, useSlicer } from '../state/store';
 import { usePresetSettings } from './PresetSettingsDialog';
-import { TriangleAlert } from 'lucide-react';
+import { ChevronDown, TriangleAlert } from 'lucide-react';
+import { allPlates, platesToSlice, showAllPlates } from '../lib/all-plates';
+import { Menu } from './Menu';
 
 function download(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
@@ -126,7 +128,7 @@ const mm = (v: number) => `${Math.round(v * 10) / 10} mm`;
 
 export function ActionBar() {
   const { t } = useTranslation();
-  const { engine, engineMessage, project, plate, job, notice, noticeWarn, heavy, simplifyHeavy, slice, cancelSlice, setTab, tab, slicedAway, viewSlice } = useSlicer();
+  const { engine, engineMessage, project, plate, job, notice, noticeWarn, heavy, simplifyHeavy, slice, sliceAll, slices, cancelSlice, setTab, tab, slicedAway, viewSlice } = useSlicer();
   // A problem with the open tool shows in its card, where the eye is.
   const toolOpen = useSlicer((s) => !!(s.tool || s.paint));
   const errorHere = job.kind === 'error' && !(job.inTool && toolOpen);
@@ -154,6 +156,9 @@ export function ActionBar() {
   // As desktop: once sliced, Slice greys out until something changes (a change drops the slice).
   const upToDate = job.kind === 'sliced' && !job.outdated;
   const plateLabel = (project?.plates.length ?? 0) > 1 ? t('actionbar.slicePlateN', { n: plate + 1 }) : t('actionbar.slicePlate');
+  // Desktop's Slice menu: Slice all, for the plates with something to print and no slice yet.
+  const manyPlates = showAllPlates(project);
+  const unsliced = manyPlates ? platesToSlice(allPlates(project, slices)).length : 0;
   // As desktop names it: the engine fills the process preset's filename_format in, whose {plate_number} tells plates apart.
   const gcodeName = job.kind === 'sliced' ? job.result.fileName || 'plate.gcode' : '';
   // A printer that takes a .gcode.3mf (its "Use 3MF instead of G-code") gets the plate in one, named like desktop's.
@@ -305,6 +310,45 @@ export function ActionBar() {
         >
           {plateLabel}
         </button>
+        {manyPlates && (
+          <Menu
+            label={t('actionbar.sliceMenu')}
+            placement="top-end"
+            button={(props) => (
+              <button {...props} className="primary slice-more" aria-label={t('actionbar.sliceMenu')} title={t('actionbar.sliceMenu')} disabled={busy || engine !== 'ready'}>
+                <ChevronDown size={14} aria-hidden />
+              </button>
+            )}
+          >
+            {(close) => (
+              <>
+                <button
+                  role="menuitem"
+                  className="menu-item"
+                  disabled={!onPlate || outside.length > 0 || blocked || upToDate}
+                  onClick={() => {
+                    close();
+                    void slice();
+                  }}
+                >
+                  {plateLabel}
+                </button>
+                <button
+                  role="menuitem"
+                  className="menu-item"
+                  disabled={!unsliced}
+                  title={unsliced ? t('actionbar.sliceAllTip', { count: unsliced }) : t('actionbar.allSliced')}
+                  onClick={() => {
+                    close();
+                    void sliceAll();
+                  }}
+                >
+                  {t('actionbar.sliceAll')}
+                </button>
+              </>
+            )}
+          </Menu>
+        )}
       </div>
     </div>
   );

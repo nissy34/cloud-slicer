@@ -52,6 +52,9 @@
     "totalTime": "Tiempo total",
     "typesHidden_one": "1 tipo de línea oculto.",
     "typesHidden_many": "{{count}} tipos de línea ocultos.",
-    "typesHidden_other": "{{count}} tipos de línea ocultos."
+    "typesHidden_other": "{{count}} tipos de línea ocultos.",
+    "allPlatesTitle": "Todas las placas",
+    "platesSliced": "{{sliced}} de {{count}} placas laminadas",
+    "sliceAll": "Laminar todo"
   }
 }
