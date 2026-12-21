@@ -553,6 +553,8 @@ std::string cutObject(int o, int i, const std::string& requestJson) {
         // groove of the upper, along the plane's Y, centred at `spot` on the plane.
         const bool dovetail = req.contains("groove");
         Cut::Groove groove;
+        int grooveCount = 1;
+        float grooveGap = 10.f;
         if (dovetail) {
             if (!connectors.empty()) throw std::runtime_error("a dovetail cut takes no connectors");
             const json& g = req["groove"];
@@ -562,6 +564,10 @@ std::string cutObject(int o, int i, const std::string& requestJson) {
             groove.angle = groove.angle_init = float(g.value("angle", 0.0) * PI / 180.0);
             groove.depth_tolerance = g.value("depthTolerance", 0.1f);
             groove.width_tolerance = g.value("widthTolerance", 0.1f);
+            // Desktop's multiple dovetails (Snapmaker Orca 2.4.2, OrcaSlicer 2.5): `count`
+            // side by side across the plane, `gap` mm between them.
+            grooveCount = std::clamp(g.value("count", 1), 1, 100);
+            grooveGap = std::max(0.f, g.value("gap", 10.f));
             if (groove.depth <= 0.f || groove.width <= 0.f) throw std::runtime_error("the dovetail needs a depth and a width");
             if (-2.f * groove.depth / std::tan(groove.flaps_angle) > groove.width)
                 throw std::runtime_error("the dovetail is too narrow for its flap angle");
@@ -655,12 +661,13 @@ std::string cutObject(int o, int i, const std::string& requestJson) {
             cut.emplace(obj, i, cutMatrix, attrs);
             takeOutConnectors();
         }
-#if ENGINE_UPSTREAM
+        // Desktop's m_radius: the object's bounding sphere, which sets how far apart the dovetails sit.
         const float radius = float(obj->instance_bounding_box(size_t(i)).radius());
-        const ModelObjectPtrs& parts = dovetail ? cut->perform_with_groove(groove, rotation, 1, 10.f, radius)
+#if ENGINE_UPSTREAM
+        const ModelObjectPtrs& parts = dovetail ? cut->perform_with_groove(groove, rotation, grooveCount, grooveGap, radius)
                                        : pieces ? cut->perform_by_contour(obj, pieces->parts, dowels) : cut->perform_with_plane();
 #else
-        const ModelObjectPtrs& parts = dovetail ? cut->perform_with_groove(groove, rotation)
+        const ModelObjectPtrs& parts = dovetail ? cut->perform_with_groove(groove, rotation, grooveCount, grooveGap, radius)
                                        : pieces ? cut->perform_by_contour(pieces->parts, dowels) : cut->perform_with_plane();
 #endif
         if (parts.empty()) {

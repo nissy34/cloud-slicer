@@ -65,12 +65,16 @@ export interface Groove {
   angle: number;
   depthTolerance: number;
   widthTolerance: number;
+  /** How many tongues side by side (desktop's Multiple: Count, 1 to 100). */
+  count: number;
+  /** Space between neighbouring tongues' slots, in mm (desktop's Gap). */
+  gap: number;
 }
 
 /** Desktop's starting dovetail for an object this size (GLGizmoCut3D: depth half its grabber, width four depths). */
 export function defaultGroove(size: [number, number, number]): Groove {
   const depth = Math.max(1, Math.round(((size[0] + size[1] + size[2]) / 60) * 10) / 10);
-  return { depth, width: Math.round(4 * depth * 10) / 10, flapAngle: 60, angle: 0, depthTolerance: 0.1, widthTolerance: 0.1 };
+  return { depth, width: Math.round(4 * depth * 10) / 10, flapAngle: 60, angle: 0, depthTolerance: 0.1, widthTolerance: 0.1, count: 1, gap: 10 };
 }
 
 /** Desktop's has_valid_groove (its first test): the sloping sides must not cross above the tongue. */
@@ -79,20 +83,46 @@ export function grooveFits(g: Groove): boolean {
 }
 
 /**
+ * How wide one tongue's slot is, for spacing several of them: desktop's
+ * Cut::calculate_groove_width, with `radius` the object's bounding sphere
+ * (half its size's diagonal). The taper widens it over the plane's length.
+ */
+export function grooveWidth(g: Groove, radius: number): number {
+  const r = Number.isFinite(radius) && radius > 0 ? radius : 1;
+  const flaps = g.flapAngle * DEG;
+  const flap = Math.abs(flaps) < 1e-6 ? g.depth : g.depth / Math.sin(flaps);
+  const mouthHalf = 0.5 * (g.width + 2 * flap * Math.cos(flaps));
+  const taper = 0.5 * (1.5 * (1.5 * r)) * Math.tan(g.angle * DEG);
+  const full = Math.max(mouthHalf + taper, g.width / 2 + taper);
+  return 2 * (Number.isFinite(full) ? full : g.width / 2);
+}
+
+/** Desktop's spacing between neighbouring tongues' middles: the gap plus one slot. */
+export const grooveSpacing = (g: Groove, radius: number): number => g.gap + grooveWidth(g, radius);
+
+/** Desktop's largest gap for this many tongues on a plate this size (GLGizmoCut3D). */
+export const maxGrooveGap = (count: number, plate: [number, number]): number => Math.max(plate[0], plate[1]) / Math.max(count - 1, 1);
+
+/**
  * The surface a dovetail cuts along, as triangles (9 floats each) on the
  * plane's own axes (X across, Y along the tongue, Z the arrow), `half` mm each
  * way: flat at half the depth below the plane, the tongue rising to half the
  * depth above it.
  */
-export function grooveSurface(g: Groove, half: number): Float32Array {
+export function grooveSurface(g: Groove, half: number, radius = half): Float32Array {
   const d = g.depth / 2;
   const flaps = (2 * g.depth) / Math.tan(g.flapAngle * DEG);
   const taper = Math.tan(g.angle * DEG);
+  // Several tongues sit side by side along X, centred like desktop's (Cut::perform_with_groove).
+  const count = Math.min(Math.max(Math.round(g.count ?? 1), 1), 100);
+  const spacing = count > 1 ? grooveSpacing(g, radius) : 0;
+  const centres = Array.from({ length: count }, (_, i) => (i - (count - 1) / 2) * spacing);
+  const across = Math.max(half, centres[count - 1] + grooveWidth(g, radius) / 2 + 1);
   // The profile across at y: x and z of each corner.
   const profile = (y: number): [number, number][] => {
     const top = g.width / 2 - y * taper;
     const foot = (g.width + flaps) / 2 - y * taper;
-    return [[-half, -d], [-foot, -d], [-top, d], [top, d], [foot, -d], [half, -d]];
+    return [[-across, -d], ...centres.flatMap((c): [number, number][] => [[c - foot, -d], [c - top, d], [c + top, d], [c + foot, -d]]), [across, -d]];
   };
   const a = profile(-half);
   const b = profile(half);

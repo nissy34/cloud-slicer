@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { grooveFits, positionRange, wrapAngle, type ConnectorShape, type ConnectorStyle, type ConnectorType, type CutPart, type CutRotation } from '../lib/cut';
+import { grooveFits, grooveSpacing, maxGrooveGap, positionRange, wrapAngle, type ConnectorShape, type ConnectorStyle, type ConnectorType, type CutPart, type CutRotation } from '../lib/cut';
 import { usePhone } from '../lib/usePhone';
-import { useSlicer } from '../state/store';
+import { bedSize } from '../lib/colour';
+import { useOption, useSlicer } from '../state/store';
 import { Picker } from './Picker';
 import { Slider } from './Slider';
 
@@ -31,12 +32,13 @@ const STYLES: { value: ConnectorStyle; label: string }[] = [
 ];
 
 /** A number box that sets its value when it loses focus or on Enter. */
-function NumberBox({ label, value, unit, onSet }: { label: string; value: number; unit: string; onSet(v: number): void }) {
+function NumberBox({ label, value, unit, disabled, onSet }: { label: string; value: number; unit: string; disabled?: boolean; onSet(v: number): void }) {
   return (
     <span className="input-unit">
       <input
         key={round(value)}
         aria-label={label}
+        disabled={disabled}
         inputMode="decimal"
         defaultValue={round(value)}
         onBlur={(e) => {
@@ -156,6 +158,10 @@ export function CutPanel({ object, instance, size, onDone }: { object: number; i
   const setGroove = useSlicer((s) => s.setCutGroove);
   const dovetail = mode === 'dovetail';
   const fits = !dovetail || grooveFits(groove);
+  const bed = bedSize(useOption('printable_area'));
+  // Desktop's Gap stops where the outer tongues would leave the plate.
+  const maxGap = maxGrooveGap(groove.count, [bed.w, bed.d]);
+  const radius = Math.hypot(...size) / 2;
   const setTab = useSlicer((s) => s.setCutTab);
   const connectors = useSlicer((s) => s.cutConnectors);
   const flipCutPlane = useSlicer((s) => s.flipCutPlane);
@@ -258,6 +264,20 @@ export function CutPanel({ object, instance, size, onDone }: { object: number; i
                 <NumberBox label={t('cutTool.dovetailGapDepth')} value={groove.depthTolerance} unit={t('cutTool.mmDeep')} onSet={(v) => v >= 0 && setGroove({ depthTolerance: v })} />
                 <NumberBox label={t('cutTool.dovetailGapAcross')} value={groove.widthTolerance} unit={t('cutTool.mmAcross')} onSet={(v) => v >= 0 && setGroove({ widthTolerance: v })} />
               </div>
+              <div className="transform-row cut-tilt" role="group" aria-label={t('cutTool.severalTongues')}>
+                <span>{t('cutTool.several')}</span>
+                <NumberBox
+                  label={t('cutTool.tongueCount')}
+                  value={groove.count}
+                  unit={t('cutTool.tongues')}
+                  onSet={(v) => {
+                    const count = Math.min(Math.max(Math.round(v), 1), 100);
+                    setGroove({ count, gap: Math.min(groove.gap, maxGrooveGap(count, [bed.w, bed.d])) });
+                  }}
+                />
+                <NumberBox label={t('cutTool.tongueGap')} value={groove.gap} unit={t('cutTool.mmApart')} disabled={groove.count === 1} onSet={(v) => setGroove({ gap: Math.min(Math.max(v, 0), maxGap) })} />
+              </div>
+              {groove.count > 1 && <p className="muted hint">{t('cutTool.tongueSpacing', { mm: round(grooveSpacing(groove, radius)) })}</p>}
               <div className="transform-row cut-tilt">
                 <span>{t('cutTool.turn')}</span>
                 <NumberBox label={t('cutTool.turnTongue')} value={rotation[2]} unit="°" onSet={(v) => tilt(2, v)} />

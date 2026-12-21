@@ -1,11 +1,17 @@
 // The object menu, like desktop Orca's right-click menu on an object
 // (MenuFactory::create_extra_object_menu): clone, center, rename, printable,
 // scale to fit the build volume, unit conversion, replace with STL and
-// export as STL. The other items (split, mirror, delete, orient, simplify...)
+// export as STL, and subdivide (desktop's "Subdivision mesh (Lost color)",
+// ObjectList::smooth_mesh). The other items (split, mirror, delete, orient, simplify...)
 // call the tools that already exist.
 #include "engine.hpp"
 
 #include "libslic3r/Format/STL.hpp"
+#include "libslic3r/TriangleMeshDeal.hpp"
+
+#include <array>
+#include <map>
+#include <set>
 
 #include <algorithm>
 
@@ -60,6 +66,46 @@ TriangleMesh instanceMesh(const ModelObject& obj, const ModelInstance& inst) {
     return mesh;
 }
 
+#if ENGINE_UPSTREAM
+// OrcaSlicer's smooth_triangle_mesh hands any mesh to igl::loop, which runs out
+// of bounds on repeated faces, loose vertices or an edge shared by more than two
+// faces (a crash here, not an error). Snapmaker Orca 2.4.3's version cleans the
+// mesh first and refuses the last; the same steps, before OrcaSlicer's.
+bool loopReady(TriangleMesh& mesh) {
+    indexed_triangle_set its = mesh.its;
+    std::set<std::array<int, 3>> seen;
+    std::vector<stl_triangle_vertex_indices> faces;
+    for (const auto& f : its.indices) {
+        std::array<int, 3> key{f(0), f(1), f(2)};
+        std::sort(key.begin(), key.end());
+        if (seen.insert(key).second) faces.push_back(f);
+    }
+    its.indices = std::move(faces);
+    its_compactify_vertices(its);
+    if (its.indices.empty()) return false;
+    std::map<std::pair<int, int>, int> edges;
+    for (const auto& f : its.indices)
+        for (int j = 0; j < 3; ++j)
+            if (++edges[{std::min(f(j), f((j + 1) % 3)), std::max(f(j), f((j + 1) % 3))}] > 2) return false;
+    mesh = TriangleMesh(std::move(its));
+    return true;
+}
+#endif
+
+// Desktop's Subdivision mesh: Loop subdivision (igl::loop) of each part, four
+// triangles for one. The paint is lost (desktop's "Lost color"): its marks are
+// per triangle.
+TriangleMesh subdivided(const ModelVolume& v) {
+    TriangleMesh mesh = v.mesh();
+    bool ok = false;
+#if ENGINE_UPSTREAM
+    if (!loopReady(mesh)) throw std::runtime_error("\"" + v.name + "\" part's mesh contains errors. Please repair it first.");
+#endif
+    TriangleMesh out = TriangleMeshDeal::smooth_triangle_mesh(mesh, ok);
+    if (!ok || out.empty()) throw std::runtime_error("\"" + v.name + "\" part's mesh contains errors. Please repair it first.");
+    return out;
+}
+
 // Object o (instance i where it matters), request:
 //   {op: "rename", name}
 //   {op: "printable", value}                   instance i prints or not
@@ -69,6 +115,8 @@ TriangleMesh instanceMesh(const ModelObject& obj, const ModelInstance& inst) {
 //   {op: "convert", to: fromInch|toInch|fromMeter|toMeter}   every part scaled by 25.4, 1/25.4, 1000 or 1/1000
 //   {op: "replace", volume, path}              the part's mesh from an STL file, keeping its place
 //   {op: "exportStl", path}                    instance i's parts written to path as binary STL
+//   {op: "subdivide", volume?}                 every part (or that one) subdivided; the object's
+//                                              other volumes (negative, modifiers, blockers) stay
 // Returns {ok, error?}.
 std::string objectAction(int o, int i, const std::string& requestJson) {
     try {
@@ -157,6 +205,29 @@ std::string objectAction(int o, int i, const std::string& requestJson) {
             TriangleMesh mesh = instanceMesh(*obj, *instanceAt(obj, i));
             if (mesh.empty()) throw std::runtime_error("the object has no parts");
             if (!store_stl(req.at("path").get<std::string>().c_str(), &mesh, true)) throw std::runtime_error("could not write the STL");
+        } else if (op == "subdivide") {
+            // Desktop: the object's model parts, or the chosen part of any kind; none with holes.
+            const int only = req.value("volume", -1);
+            if (only >= int(obj->volumes.size())) throw std::runtime_error("no part " + std::to_string(only));
+            std::vector<ModelVolume*> parts;
+            for (int k = 0; k < int(obj->volumes.size()); ++k)
+                if (only >= 0 ? k == only : obj->volumes[k]->is_model_part()) parts.push_back(obj->volumes[k]);
+            if (parts.empty()) throw std::runtime_error("the object has no parts");
+            for (const ModelVolume* v : parts)
+                if (v->mesh().stats().open_edges > 0) throw std::runtime_error("\"" + v->name + "\" has holes: repair it first");
+            // All or nothing: every part is subdivided before any changes.
+            std::vector<TriangleMesh> meshes;
+            for (const ModelVolume* v : parts) meshes.push_back(subdivided(*v));
+            for (size_t k = 0; k < parts.size(); ++k) {
+                ModelVolume* v = parts[k];
+                v->set_mesh(std::move(meshes[k]));
+                v->calculate_convex_hull();
+                v->invalidate_convex_hull_2d();
+                v->set_new_unique_id();
+                v->reset_extra_facets();
+            }
+            obj->invalidate_bounding_box();
+            obj->ensure_on_bed();
         } else {
             throw std::runtime_error("unknown object action " + op);
         }

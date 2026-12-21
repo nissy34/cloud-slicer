@@ -544,7 +544,7 @@ function CutPlane({ part, active, views, onRelease }: { part: Part; active: Reac
   const grooveGeometry = useMemo(() => {
     if (!groove) return null;
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(grooveSurface(groove, span / 2), 3));
+    g.setAttribute('position', new THREE.BufferAttribute(grooveSurface(groove, span / 2, size.length() / 2), 3));
     return g;
   }, [groove, span]);
   // Its folds, drawn as lines so the tongue shows from any side.

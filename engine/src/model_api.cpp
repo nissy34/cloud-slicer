@@ -443,7 +443,10 @@ std::string modelInfoJson() {
                                {"painted", !v->mmu_segmentation_facets.empty()},
                                {"paint", {{"support", !v->supported_facets.empty()}, {"seam", !v->seam_facets.empty()},
                                           {"fuzzy", !v->fuzzy_skin_facets.empty()}}},
-                               {"settings", settingsJson(v->config.get())}});
+                               {"settings", settingsJson(v->config.get())},
+                               // For the menu's Subdivide: how many triangles, and whether the mesh is open
+                               // (desktop's can_smooth_mesh greys it out then).
+                               {"faces", v->mesh().facets_count()}, {"holes", v->mesh().stats().open_edges > 0}});
             {
                 // Where the part sits in its object, for the Move/Rotate/Scale fields (desktop's part coordinates).
                 const Vec3d off = v->get_offset(), rot = v->get_rotation() * DEG, scl = v->get_scaling_factor();

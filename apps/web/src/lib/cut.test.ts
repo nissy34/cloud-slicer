@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { defaultGroove, grooveFits, grooveSurface, turnPlane, cutOutline, planeSpot, spotPoint, cutCentre, cutNormal, cutQuaternion, flipPlane, positionAt, positionRange, rotationOf, wrapAngle } from './cut';
+import { defaultGroove, grooveFits, grooveSpacing, grooveSurface, grooveWidth, maxGrooveGap, turnPlane, cutOutline, planeSpot, spotPoint, cutCentre, cutNormal, cutQuaternion, flipPlane, positionAt, positionRange, rotationOf, wrapAngle } from './cut';
 
 const close = (v: THREE.Vector3, x: number, y: number, z: number) => {
   expect(v.x).toBeCloseTo(x, 6);
@@ -92,7 +92,7 @@ describe('cut plane', () => {
   });
 
   it('starts a dovetail like desktop and knows when its sides cross', () => {
-    expect(defaultGroove([60, 31, 48])).toEqual({ depth: 2.3, width: 9.2, flapAngle: 60, angle: 0, depthTolerance: 0.1, widthTolerance: 0.1 });
+    expect(defaultGroove([60, 31, 48])).toEqual({ depth: 2.3, width: 9.2, flapAngle: 60, angle: 0, depthTolerance: 0.1, widthTolerance: 0.1, count: 1, gap: 10 });
     expect(defaultGroove([10, 10, 10]).depth).toBe(1);
     const g = defaultGroove([60, 31, 48]);
     expect(grooveFits(g)).toBe(true);
@@ -101,7 +101,7 @@ describe('cut plane', () => {
   });
 
   it('a dovetail surface: flat below the plane, the tongue rising above it', () => {
-    const g = { depth: 4, width: 6, flapAngle: 60, angle: 0, depthTolerance: 0.1, widthTolerance: 0.1 };
+    const g = { depth: 4, width: 6, flapAngle: 60, angle: 0, depthTolerance: 0.1, widthTolerance: 0.1, count: 1, gap: 10 };
     const tri = grooveSurface(g, 20);
     expect(tri.length).toBe(5 * 2 * 9);
     const zs = new Set<number>();
@@ -112,6 +112,28 @@ describe('cut plane', () => {
     }
     expect([...zs].sort()).toEqual([-2, 2]);
     expect(widest).toBeCloseTo(3, 6); // the tongue's top is its width
+  });
+
+  it("spaces several tongues like desktop's Cut::calculate_groove_width", () => {
+    const g = { depth: 4, width: 6, flapAngle: 60, angle: 0, depthTolerance: 0.1, widthTolerance: 0.1, count: 3, gap: 10 };
+    // The slot's mouth: the top plus both flaps (4 / sin 60° · cos 60° each side).
+    expect(grooveWidth(g, 30)).toBeCloseTo(6 + (2 * 4 * Math.cos(Math.PI / 3)) / Math.sin(Math.PI / 3), 5);
+    // A groove angle widens it by the taper over desktop's plane (1.125 radius each way).
+    expect(grooveWidth({ ...g, angle: 10 }, 30)).toBeCloseTo(grooveWidth(g, 30) + 2 * 1.125 * 30 * Math.tan(Math.PI / 18), 5);
+    expect(grooveSpacing(g, 30)).toBeCloseTo(10 + grooveWidth(g, 30), 5);
+    expect(maxGrooveGap(3, [270, 270])).toBe(135);
+    expect(maxGrooveGap(1, [270, 200])).toBe(270);
+  });
+
+  it('a surface with three tongues, centred, a spacing apart', () => {
+    const g = { depth: 4, width: 6, flapAngle: 90, angle: 0, depthTolerance: 0.1, widthTolerance: 0.1, count: 3, gap: 10 };
+    const tri = grooveSurface(g, 40, 30);
+    expect(tri.length).toBe((1 + 3 * 4) * 2 * 9);
+    const tops = new Set<number>();
+    for (let k = 0; k < tri.length; k += 3) if (tri[k + 2] > 0) tops.add(Math.round(tri[k] * 100) / 100);
+    const s = grooveSpacing(g, 30); // 16 with straight sides
+    expect(s).toBeCloseTo(16, 5);
+    expect([...tops].sort((a, b) => a - b)).toEqual([-s - 3, -s + 3, -3, 3, s - 3, s + 3]);
   });
 
   it('wraps angles', () => {

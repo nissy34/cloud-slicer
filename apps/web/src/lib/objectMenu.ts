@@ -1,4 +1,5 @@
 import { i18n } from '../i18n';
+import type { VolumeInfo } from '../engine/protocol';
 
 // The object menu's requests to the engine (engine/src/object_api.cpp).
 export type UnitConversion = 'fromInch' | 'toInch' | 'fromMeter' | 'toMeter';
@@ -9,7 +10,25 @@ export type ObjectAction =
   | { op: 'scaleToFit'; height: number }
   | { op: 'clone'; count: number }
   | { op: 'convert'; to: UnitConversion }
-  | { op: 'replace'; volume: number };
+  | { op: 'replace'; volume: number }
+  | { op: 'subdivide'; volume?: number };
+
+/** Desktop's warning line for Subdivision mesh: past a million triangles it asks first. */
+export const SUBDIVIDE_WARN_FACES = 1_000_000;
+
+/**
+ * What desktop's "Subdivision mesh" would touch: the object's model parts, or
+ * the one part chosen. Unavailable (greyed, like desktop's can_smooth_mesh)
+ * when one of them has holes; `faces` is the triangle count after it (four for one).
+ */
+export function subdivision(volumes: Pick<VolumeInfo, 'kind' | 'faces' | 'holes' | 'painted' | 'paint'>[], volume?: number): { holes: boolean; faces: number; painted: boolean } {
+  const parts = volumes.filter((v, k) => (volume === undefined ? v.kind === 'part' : k === volume));
+  return {
+    holes: parts.length === 0 || parts.some((v) => v.holes),
+    faces: 4 * parts.reduce((n, v) => n + (v.faces ?? 0), 0),
+    painted: parts.some((v) => v.painted || v.paint.support || v.paint.seam || v.paint.fuzzy),
+  };
+}
 
 /**
  * The unit conversions desktop offers for an object: converting from inches

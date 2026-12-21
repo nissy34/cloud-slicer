@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { copiesFrom, MAX_COPIES, menuPosition, unitConversions } from '../lib/objectMenu';
+import { copiesFrom, MAX_COPIES, menuPosition, SUBDIVIDE_WARN_FACES, subdivision, unitConversions } from '../lib/objectMenu';
 import { ALL } from '../lib/boolean';
 import { ADD_MENUS, kindLabel, keepsAPart, shapeLabel, SHAPES, type VolumeKind } from '../lib/volumes';
 import { NO_COLOURS, useSlicer } from '../state/store';
@@ -8,6 +8,7 @@ import { startSvg } from './SvgPanel';
 import { startText } from './TextPanel';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { Swatch } from './Swatch';
+import { ask } from './AskDialog';
 import { filamentChoices } from '../lib/filament-choices';
 import { scrollMotion } from '../lib/motion';
 
@@ -116,6 +117,20 @@ function MenuCard() {
       )}
     </>
   );
+
+  // Desktop's "Subdivision mesh (Lost color)": the object's parts, or the chosen part.
+  const subdivide = (volume?: number) => {
+    const what = subdivision(obj.volumes, volume);
+    const label = volume === undefined ? obj.name || t('objectMenu.objectN', { n: o + 1 }) : obj.volumes[volume].name;
+    return item(
+      t('objectMenu.subdivide'),
+      run(async () => {
+        if (what.faces > SUBDIVIDE_WARN_FACES && !(await ask({ title: t('objectMenu.subdivideManyTitle'), text: t('objectMenu.subdivideMany', { name: label }), action: t('objectMenu.subdivideGo') }))) return;
+        return s.objectAction(o, i, volume === undefined ? { op: 'subdivide' } : { op: 'subdivide', volume }, t('objectMenu.subdivideEdit'));
+      }),
+      what.holes ? { disabled: true, title: t('objectMenu.subdivideHoles') } : { title: what.painted ? t('objectMenu.subdivideTipPainted') : t('objectMenu.subdivideTip') },
+    );
+  };
 
   return (
     <div
@@ -263,6 +278,7 @@ function MenuCard() {
               }),
               { title: vol.kind === 'modifier' ? t('objectMenu.modifierSettingsTip') : t('objectMenu.partSettingsTip') },
             )}
+          {subdivide(vi)}
           <hr />
           {item(t('objectMenu.delete'), run(() => s.volumeAction(o, { op: 'delete', volume: vi }, t('objectMenu.deletePart'))), {
             disabled: !keepsAPart(obj.volumes, vi),
@@ -386,6 +402,7 @@ function MenuCard() {
             }),
             { title: t('objectMenu.simplifyTip') },
           )}
+          {subdivide()}
           {/* Joins all the object's parts into one (the toolbar's Mesh boolean works on two). */}
           {item(
             t('objectMenu.meshBoolean'),

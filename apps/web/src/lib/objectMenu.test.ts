@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { copiesFrom, menuPosition, stlName, unitConversions } from './objectMenu';
+import { copiesFrom, menuPosition, stlName, subdivision, unitConversions } from './objectMenu';
 
 describe('object menu', () => {
   it('offers converting from inches and meters, or back once converted', () => {
@@ -32,5 +32,20 @@ describe('copiesFrom', () => {
   it('an emptied box counts as 1 only when used', () => {
     expect(copiesFrom('')).toBe(1);
     expect(copiesFrom('abc')).toBe(1);
+  });
+
+  it("subdivides like desktop: the object's model parts or the chosen part, none with holes", () => {
+    const paint = { support: false, seam: false, fuzzy: false };
+    const volumes = [
+      { kind: 'part' as const, faces: 100, holes: false, painted: false, paint },
+      { kind: 'negative' as const, faces: 12, holes: true, painted: false, paint },
+      { kind: 'part' as const, faces: 50, holes: false, painted: false, paint: { ...paint, seam: true } },
+    ];
+    // The object: both parts, four triangles for one; the open negative part stays out.
+    expect(subdivision(volumes)).toEqual({ holes: false, faces: 600, painted: true });
+    expect(subdivision(volumes, 0)).toEqual({ holes: false, faces: 400, painted: false });
+    // The chosen part of any kind, but not with holes (desktop greys it out).
+    expect(subdivision(volumes, 1).holes).toBe(true);
+    expect(subdivision([volumes[1]]).holes).toBe(true); // no model part at all
   });
 });
