@@ -784,24 +784,27 @@ test('dovetail cut: a tongue on one half fits a groove in the other, like deskto
   engine.clearModel();
 });
 
+// Each object's volume on plate `plate` (mm³) and its lowest point, from its triangles.
+function objectVolumes(plate = 0) {
+  const mesh = engine.previewMesh(plate);
+  const out = [];
+  let tri = 0;
+  for (const count of mesh.objectTriangles) {
+    let v = 0;
+    let low = Infinity;
+    for (let t = tri; t < tri + count; t++) {
+      const p = mesh.positions.subarray(t * 9, t * 9 + 9);
+      v += (p[0] * (p[4] * p[8] - p[5] * p[7]) - p[1] * (p[3] * p[8] - p[5] * p[6]) + p[2] * (p[3] * p[7] - p[4] * p[6])) / 6;
+      low = Math.min(low, p[2], p[5], p[8]);
+    }
+    if (count) out.push({ volume: Math.abs(v), low });
+    tri += count;
+  }
+  return out;
+}
+
 test('dovetail cut with several tongues side by side, like desktop\'s Multiple: Count and Gap', () => {
   select({ printer: DEFAULT_PRINTER });
-  // Each object's volume on plate 1, from its triangles.
-  const volumes = () => {
-    const mesh = engine.previewMesh(0);
-    const out = [];
-    let tri = 0;
-    for (const count of mesh.objectTriangles) {
-      let v = 0;
-      for (let t = tri; t < tri + count; t++) {
-        const p = mesh.positions.subarray(t * 9, t * 9 + 9);
-        v += (p[0] * (p[4] * p[8] - p[5] * p[7]) - p[1] * (p[3] * p[8] - p[5] * p[6]) + p[2] * (p[3] * p[7] - p[4] * p[6])) / 6;
-      }
-      if (count) out.push(Math.abs(v));
-      tri += count;
-    }
-    return out.sort((a, b) => a - b);
-  };
   // A 2 mm deep tongue, 3 mm across its top, 60° sides: 8.3 mm² across, 166 mm³ along the 20 mm cube.
   const groove = { depth: 2, width: 3, flapAngle: 60, angle: 0, depthTolerance: 0.1, widthTolerance: 0.1, gap: 2 };
   const tongue = ((3 + 3 + (2 * 2) / Math.tan(Math.PI / 3)) / 2) * 2 * 20;
@@ -809,9 +812,10 @@ test('dovetail cut with several tongues side by side, like desktop\'s Multiple: 
     load('gen-cube-20.stl');
     call(engine, 'cutObject', 0, 0, cut({ position: 10, groove: { ...groove, count }, upper: 'keep', lower: 'keep' }));
     assert.equal(info().objects.length, 2, `${count} tongues: two halves`);
-    const [tongues, grooves] = volumes();
+    // Both halves stay where they were: the one on the bed has the tongues.
+    const [tongues, grooves] = objectVolumes().sort((a, b) => a.low - b.low).map((o) => o.volume);
     assert.ok(Math.abs(tongues + grooves - 8000) < 100, `${count} tongues: the halves make up the cube (${tongues} + ${grooves})`);
-    return tongues; // the half with the tongues is the smaller: it ends a depth's half below the plane
+    return tongues;
   };
   const one = lower(1);
   const two = lower(2);
@@ -1923,7 +1927,7 @@ test('assemble: faces turned and moved onto each other, objects joined, parts st
   assert.throws(() => assemble(roof, roof, { op: 'parallel' }), /two different parts/);
 });
 
-test('subdivide mesh like desktop\'s "Subdivision mesh (Lost color)": four triangles for one, rounder, paint dropped, none with holes', () => {
+test('subdivide mesh like desktop\'s "Subdivision mesh (Lost color)": four triangles for one, rounder, none with holes', () => {
   select({ printer: DEFAULT_PRINTER });
   load('gen-cube-20.stl');
   const act = (request) => call(engine, 'objectAction', 0, 0, JSON.stringify(request));
@@ -1934,8 +1938,9 @@ test('subdivide mesh like desktop\'s "Subdivision mesh (Lost color)": four trian
   let m = info();
   part = m.objects[0].volumes[0];
   assert.equal(part.faces, 48, 'each triangle in four');
-  // Loop subdivision pulls the corners in: the cube gets smaller and rounder.
-  assert.ok(m.objects[0].size.every((v) => v > 10 && v < 19.9), `rounded: ${m.objects[0].size}`);
+  // Loop subdivision pulls the corners in: the cube gets rounder, so smaller.
+  const [{ volume }] = objectVolumes();
+  assert.ok(volume > 3000 && volume < 7000, `rounded: ${volume} mm³ (was 8000)`);
   assert.ok(m.objects[0].instances[0].offset[2] >= -0.01, 'still on the bed');
   act({ op: 'subdivide', volume: 0 });
   assert.equal(info().objects[0].volumes[0].faces, 192, 'the chosen part again');
