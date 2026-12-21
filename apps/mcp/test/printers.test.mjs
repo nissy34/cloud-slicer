@@ -138,9 +138,9 @@ test('lists the account\'s printers, and how one is doing through its bridge', a
   assert.deepEqual(
     s.filaments.map((f) => [f.subType, f.brand, f.name, f.preset]),
     [
-      ['Matte', 'Snapmaker', 'Snapmaker PLA Matte', 'Snapmaker PLA Matte @U1'],
-      ['Basic', 'Generic', 'Generic PETG Basic', 'Generic PETG'],
-      ['Basic', 'Generic', 'Generic PLA Basic', 'Generic PLA'],
+      ['Matte', 'Snapmaker', 'Snapmaker PLA Matte', 'Snapmaker PLA Matte @U1 0.4 nozzle'],
+      ['Basic', 'Generic', 'Generic PETG Basic', 'Generic PETG @U1 0.4 nozzle'],
+      ['Basic', 'Generic', 'Generic PLA Basic', 'Generic PLA @U1 0.4 nozzle'],
       [undefined, undefined, undefined, undefined],
     ],
   );
@@ -376,13 +376,13 @@ test('choose_presets fromPrinter syncs every slot from the printer\'s loaded fil
   const status = await tool(client, 'printer_status', { printer: 'My U1' });
   const loaded = status.filaments.filter((f) => f.preset);
   assert.deepEqual(r.filaments.map((f) => [f.name, f.colour]), loaded.map((f) => [f.preset, f.colour.toUpperCase()]));
-  assert.deepEqual(r.filaments.slice(0, 3).map((f) => f.name), ['Snapmaker PLA Matte @U1', 'Generic PETG', 'Generic PLA']);
+  assert.deepEqual(r.filaments.slice(0, 3).map((f) => f.name), ['Snapmaker PLA Matte @U1 0.4 nozzle', 'Generic PETG @U1 0.4 nozzle', 'Generic PLA @U1 0.4 nozzle']);
   assert.deepEqual(r.synced.slots.map((s) => s.head), loaded.map((f) => f.slot));
   // A model open (the default is match): each slot keeps its place and takes the closest loaded filament of its material.
   await tool(client, 'open_model', { path: resolve(fixtures, 'tetrahedron.stl') });
-  await tool(client, 'choose_presets', { filaments: ['Generic PETG'], colours: ['#FF0000'] });
+  await tool(client, 'choose_presets', { filaments: ['Generic PETG @U1 0.4 nozzle'], colours: ['#FF0000'] });
   const m = await tool(client, 'choose_presets', { fromPrinter: 'My U1' });
   assert.equal(m.synced.mode, 'match');
-  assert.deepEqual(m.filaments.map((f) => [f.name, f.colour]), [['Generic PETG', '#E72F1D']]);
+  assert.deepEqual(m.filaments.map((f) => [f.name, f.colour]), [['Generic PETG @U1 0.4 nozzle', '#E72F1D']]);
   assert.match((await tool(client, 'choose_presets', { fromPrinter: 'My U1', filaments: ['Generic PLA'] })).error, /not both/);
 });
