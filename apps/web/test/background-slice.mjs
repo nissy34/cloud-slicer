@@ -109,7 +109,7 @@ async function run(phone) {
   // Hidden mid-slice, back, hidden again: awake again on return; notified at the end (not on a phone).
   await page.getByRole('tab', { name: 'Prepare' }).click();
   const field = page.getByLabel('Layer height', { exact: true });
-  await field.fill('0.24');
+  await field.fill('0.12');
   await field.press('Enter');
   await stats.waitFor({ state: 'hidden' });
   await page.getByRole('button', { name: 'Slice plate' }).click();
