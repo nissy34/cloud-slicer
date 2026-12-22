@@ -62,6 +62,7 @@ import { saveFile } from '../lib/preset-files';
 import { estimateLayers, slicePercent } from '../lib/slice-progress';
 import { MATRIX, MULTIPLIER, remapMatrix, type FlushInfo } from '../lib/flush';
 import { OBJECT_CLASHED, objectsOutside, plateBounds, printedObjects } from '../lib/outside';
+import { allPlates, platesToSlice } from '../lib/all-plates';
 import { fingerprintOf, summarize, type PlateSummary } from '../lib/prints';
 import { i18n } from '../i18n';
 
@@ -404,6 +405,11 @@ export interface SlicerState {
    */
   switchProject(to: EngineFlavor): Promise<void>;
   setPlate(plate: number): Promise<void>;
+  /** Preview shows desktop's "Statistics of All Plates" instead of a plate (its item in the plate list). */
+  allPlatesShown: boolean;
+  showAllPlates(shown: boolean): void;
+  /** Desktop's Slice all: each plate with something to print and no slice yet, in turn, then the all-plates totals. */
+  sliceAll(): Promise<void>;
   /** Shows a plate's slice in Preview (the "Plate N sliced · View" link). */
   viewSlice(plate: number): Promise<void>;
   select(sel: { object: number; instance: number; volume?: number } | null): void;
@@ -560,6 +566,10 @@ let client: EngineClient | null = null;
 /** Called after a plate is deleted (plate index, plates before), for the print history. */
 let plateDeleted: (plate: number, before: number) => void = () => {};
 export const onPlateDeleted = (fn: typeof plateDeleted) => void (plateDeleted = fn);
+/** Each Slice all; a newer one (or a plate picked meanwhile) ends the older. */
+let sliceAllRun = 0;
+// True while Slice all slices a plate: any other slice shows that plate, not the totals.
+let slicingAll = false;
 /** Counts slices started and stopped; a slice whose number is no longer current is dropped. */
 let sliceRun = 0;
 /**
@@ -762,6 +772,7 @@ export const useSlicer = create<SlicerState>((set, get) => {
     engineLoad: { stage: 'download', loaded: 0, total: 0 },
     job: { kind: 'idle' },
     slices: {},
+    allPlatesShown: false,
     slicedAway: null,
     project: null,
     preview: null,
@@ -1495,6 +1506,7 @@ export const useSlicer = create<SlicerState>((set, get) => {
     groupMenu: null,
     job: { kind: 'idle' },
     slices: {},
+    allPlatesShown: false,
     slicedAway: null,
     notice: '',
     noticeWarn: false,
@@ -1723,7 +1735,7 @@ export const useSlicer = create<SlicerState>((set, get) => {
           }
           if (res.isProject) {
             opened = true;
-            set({ plate: 0, selected: null, towers: [], history: await e.clearHistory() });
+            set({ plate: 0, allPlatesShown: false, selected: null, towers: [], history: await e.clearHistory() });
           }
           if (res.isProject && !res.info.objects.length) throw new Error(emptyProjectMessage(file.name));
           if (res.isProject && res.info.file.hasConfig) {
@@ -2067,7 +2079,27 @@ export const useSlicer = create<SlicerState>((set, get) => {
       });
       await refreshPreview(get().project ?? undefined, true);
     },
+    showAllPlates: (shown) => set({ allPlatesShown: shown }),
+    async sliceAll() {
+      const run = ++sliceAllRun;
+      set({ allPlatesShown: true });
+      for (const p of platesToSlice(allPlates(get().project, get().slices))) {
+        if (run !== sliceAllRun || !get().allPlatesShown) return;
+        // A plate slices as the shown one (its pictures come from the view).
+        if (get().plate !== p) await get().setPlate(p);
+        slicingAll = true;
+        try {
+          await get().slice();
+        } finally {
+          slicingAll = false;
+        }
+        // A failed or cancelled plate stops it, as on desktop.
+        if (!get().slices[p]) return;
+      }
+      if (run === sliceAllRun) get().setTab('preview');
+    },
     async viewSlice(plate) {
+      set({ allPlatesShown: false });
       const shown = get().setPlate(plate);
       get().setTab('preview');
       await shown;
@@ -2688,6 +2720,7 @@ export const useSlicer = create<SlicerState>((set, get) => {
     async slice() {
       const { project, plate } = get();
       if (!project?.objects.length) return;
+      if (!slicingAll) set({ allPlatesShown: false });
       // Like desktop, an object over the plate's edge has to be moved first.
       if (objectsOutside(get().preview ?? { positions: new Float32Array(), partList: new Int32Array() }, configBounds()).length) return fail(new Error(OBJECT_CLASHED));
       // Desktop refuses to slice a mix of materials that can't be mixed.

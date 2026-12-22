@@ -34,6 +34,10 @@
     "sendShort": "Envia",
     "simplify": "Simplifica el model",
     "blockedTip": "En imprimir objecte per objecte, el capçal xocaria amb un objecte: vegeu el missatge al costat d'aquest botó",
-    "upToDateTip": "Ja està laminat. Canvieu alguna cosa per tornar a laminar."
+    "upToDateTip": "Ja està laminat. Canvieu alguna cosa per tornar a laminar.",
+    "sliceMenu": "Més maneres de laminar",
+    "sliceAll": "Laminar-ho tot",
+    "sliceAllTip": "Lamina una darrere l'altra les {{count}} plaques encara sense laminar.",
+    "allSliced": "Totes les plaques estan laminades."
   }
 }

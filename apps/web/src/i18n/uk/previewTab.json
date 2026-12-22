@@ -53,6 +53,9 @@
     "typesHidden_one": "1 тип лінії приховано.",
     "typesHidden_few": "{{count}} типи ліній приховано.",
     "typesHidden_many": "{{count}} типів ліній приховано.",
-    "typesHidden_other": "{{count}} типу лінії приховано."
+    "typesHidden_other": "{{count}} типу лінії приховано.",
+    "allPlatesTitle": "Усі столи",
+    "platesSliced": "Нарізано столів: {{sliced}} з {{count}}",
+    "sliceAll": "Нарізати все"
   }
 }

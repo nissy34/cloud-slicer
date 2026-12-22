@@ -195,7 +195,8 @@ export function optionStates(cfg: OrcaConfig, ctx: ToggleContext): OptionStates 
     haveInfill || hasSolidInfill,
   );
   toggleField('top_shell_thickness', !spiral && hasTopShellLayers);
-  toggleField('bottom_shell_thickness', !spiral && hasBottomShell);
+  // OrcaSlicer 2.5.4 lets spiral vase keep its bottom shell thickness.
+  toggleField('bottom_shell_thickness', (orca25 || !spiral) && hasBottomShell);
   toggleField('wall_direction', !spiral);
   toggleField('gap_infill_speed', havePerimeters);
   toggleField(['top_surface_line_width', 'top_surface_speed'], hasTopShell);
@@ -326,11 +327,13 @@ export function optionStates(cfg: OrcaConfig, ctx: ToggleContext): OptionStates 
   toggleLine(['wipe_tower_wall_gap', 'prime_tower_enable_framework', 'prime_tower_brim_chamfer_max_width', 'prime_tower_brim_chamfer'], primeTower);
   toggleLine('single_extruder_multi_material_priming', !bSEMM && primeTower && !isBBL);
   toggleLine('prime_volume', primeTower && (!c.bool('purge_in_prime_tower') || !bSEMM));
+  // OrcaSlicer 2.5.4: the Type 1 tower takes each filament's own prime volume instead.
+  if (orca25 && c.has('wipe_tower_type')) toggleField('prime_volume', !isBBL && c.str('wipe_tower_type') === 'type2');
   toggleField(['flush_into_infill', 'flush_into_support', 'flush_into_objects'], primeTower);
 
   toggleLine('max_travel_detour_distance', c.bool('reduce_crossing_wall'));
   const overhangSpeed = c.bool('enable_overhang_speed');
-  toggleLine(['overhang_1_4_speed', 'overhang_2_4_speed', 'overhang_3_4_speed', 'overhang_4_4_speed', 'slowdown_for_curled_perimeters'], overhangSpeed);
+  toggleLine(['overhang_1_4_speed', 'overhang_2_4_speed', 'overhang_3_4_speed', 'overhang_4_4_speed', 'overhang_totally_speed', 'slowdown_for_curled_perimeters'], overhangSpeed);
   toggleLine('flush_into_objects', !global);
   toggleLine('support_interface_not_for_body', c.num('support_interface_filament') > 0 && c.num('support_filament') === 0);
 

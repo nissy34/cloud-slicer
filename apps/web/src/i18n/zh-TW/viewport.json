@@ -13,6 +13,8 @@
     "ownSettingsTip": "此列印板有自己的設定",
     "ownSettings": "有自己的設定",
     "plateSettings": "列印板設定",
-    "plateNSettings": "列印板 {{n}} 設定"
+    "plateNSettings": "列印板 {{n}} 設定",
+    "allPlates": "所有盤",
+    "allPlatesTip": "所有盤的耗材、時間和成本合計；切片尚未切片的盤。"
   }
 }

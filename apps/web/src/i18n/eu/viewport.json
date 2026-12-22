@@ -13,6 +13,8 @@
     "ownSettingsTip": "Plaka honek bere ezarpen propioak ditu",
     "ownSettings": "bere ezarpen propioak ditu",
     "plateSettings": "Plakaren ezarpenak",
-    "plateNSettings": "{{n}}. plakaren ezarpenak"
+    "plateNSettings": "{{n}}. plakaren ezarpenak",
+    "allPlates": "Plaka guztiak",
+    "allPlatesTip": "Plaka guztien harizpia, denbora eta kostua batera; oraindik xerratu gabeak xerratzen ditu."
   }
 }

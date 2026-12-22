@@ -13,6 +13,8 @@
     "ownSettingsTip": "Esta placa tiene ajustes propios",
     "ownSettings": "tiene ajustes propios",
     "plateSettings": "Ajustes de la placa",
-    "plateNSettings": "Ajustes de la placa {{n}}"
+    "plateNSettings": "Ajustes de la placa {{n}}",
+    "allPlates": "Todas las placas",
+    "allPlatesTip": "Filamento, tiempo y coste de todas las placas juntas; lamina las que aún no lo están."
   }
 }

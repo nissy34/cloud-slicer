@@ -35,6 +35,10 @@
     "sendShort": "Odeslat",
     "simplify": "Zjednodušit model",
     "blockedTip": "Při tisku objekt po objektu by tisková hlava narazila do objektu: viz zpráva vedle tohoto tlačítka",
-    "upToDateTip": "Už naslicováno. Změňte něco a slicujte znovu."
+    "upToDateTip": "Už naslicováno. Změňte něco a slicujte znovu.",
+    "sliceMenu": "Další možnosti slicování",
+    "sliceAll": "Slicovat vše",
+    "sliceAllTip": "Postupně slicuje {{count}} dosud neslicovaných podložek.",
+    "allSliced": "Všechny podložky jsou slicované."
   }
 }

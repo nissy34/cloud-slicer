@@ -33,6 +33,10 @@
     "sendShort": "Gönder",
     "simplify": "Modeli basitleştir",
     "blockedTip": "Nesne nesne basarken takım kafası bir nesneye çarpar: bu düğmenin yanındaki mesaja bakın",
-    "upToDateTip": "Zaten dilimlendi. Yeniden dilimlemek için bir şeyi değiştirin."
+    "upToDateTip": "Zaten dilimlendi. Yeniden dilimlemek için bir şeyi değiştirin.",
+    "sliceMenu": "Diğer dilimleme seçenekleri",
+    "sliceAll": "Tümünü dilimle",
+    "sliceAllTip": "Henüz dilimlenmemiş {{count}} plakayı sırayla dilimler.",
+    "allSliced": "Tüm plakalar dilimlendi."
   }
 }

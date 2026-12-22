@@ -8,8 +8,8 @@
 ## What it does
 
 Slices in the browser with the same code as desktop: Orca's `libslic3r` compiled to
-WebAssembly. Two engines ship, and each project picks one: Snapmaker Orca 2.4.1
-(`engine/orcaslicer`, the default) or OrcaSlicer 2.5 (`engine/orcaslicer-upstream`, pinned to 2.5.0).
+WebAssembly. Two engines ship, and each project picks one: Snapmaker Orca 2.4.3
+(`engine/orcaslicer`, the default) or OrcaSlicer 2.5 (`engine/orcaslicer-upstream`, pinned to 2.5.4).
 
 ## Pieces
 
@@ -77,7 +77,10 @@ new release starts a print on each printer it sends to (Snapmaker Orca's device 
 `device/addons/print-start-reference.test.ts`, and update the reference and our start
 when they differ ([send to printer](send-to-printer.md#starting-a-print)). If the new
 release ships Snapmaker presets as new as `engine/presets/snapmaker/` (preset bundling
-fails and says so), delete that folder ([presets](presets.md#snapmaker-preset-packs)). The desktop
+fails and says so), delete that folder ([presets](presets.md#snapmaker-preset-packs)).
+Snapmaker Orca 2.4.3 renamed most U1 filaments per nozzle ("Generic PLA" is now
+"Generic PLA @U1 0.4 nozzle", with `renamed_from`), which `presets_api.cpp` already
+follows, as for OrcaSlicer 2.5. The desktop
 comparison downloads the new desktop release by itself and fails until its SHA-256 is
 added to `engine/desktop-check/desktop.sh` (the error prints the line); then it must
 match ([testing](testing.md#same-as-desktop-orca)).

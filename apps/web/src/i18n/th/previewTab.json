@@ -50,6 +50,9 @@
     "toolpathsWhenDone": "เส้นทางพิมพ์จะแสดงที่นี่เมื่อเสร็จ",
     "total": "รวม",
     "totalTime": "เวลารวม",
-    "typesHidden_other": "ซ่อน {{count}} ชนิดเส้น"
+    "typesHidden_other": "ซ่อน {{count}} ชนิดเส้น",
+    "allPlatesTitle": "ทุกเพลต",
+    "platesSliced": "สไลซ์แล้ว {{sliced}} จาก {{count}} เพลต",
+    "sliceAll": "สไลซ์ทั้งหมด"
   }
 }

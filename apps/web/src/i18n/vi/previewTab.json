@@ -50,6 +50,9 @@
     "toolpathsWhenDone": "Đường chạy dao của nó hiện ở đây khi xong.",
     "total": "Tổng",
     "totalTime": "Tổng thời gian",
-    "typesHidden_other": "Đã ẩn {{count}} loại đường."
+    "typesHidden_other": "Đã ẩn {{count}} loại đường.",
+    "allPlatesTitle": "Tất cả các bàn",
+    "platesSliced": "Đã cắt lớp {{sliced}}/{{count}} bàn",
+    "sliceAll": "Cắt lớp tất cả"
   }
 }

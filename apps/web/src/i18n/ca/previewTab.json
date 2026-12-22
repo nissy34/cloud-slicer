@@ -52,6 +52,9 @@
     "totalTime": "Temps total",
     "typesHidden_one": "1 tipus de línia amagat.",
     "typesHidden_many": "{{count}} tipus de línia amagats.",
-    "typesHidden_other": "{{count}} tipus de línia amagats."
+    "typesHidden_other": "{{count}} tipus de línia amagats.",
+    "allPlatesTitle": "Totes les plaques",
+    "platesSliced": "{{sliced}} de {{count}} plaques laminades",
+    "sliceAll": "Laminar-ho tot"
   }
 }

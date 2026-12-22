@@ -51,6 +51,9 @@
     "total": "Totalt",
     "totalTime": "Total tid",
     "typesHidden_one": "1 linjetyp dold.",
-    "typesHidden_other": "{{count}} linjetyper dolda."
+    "typesHidden_other": "{{count}} linjetyper dolda.",
+    "allPlatesTitle": "Alla plattor",
+    "platesSliced": "{{sliced}} av {{count}} plattor slicade",
+    "sliceAll": "Slica alla"
   }
 }

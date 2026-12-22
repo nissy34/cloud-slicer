@@ -15,7 +15,7 @@ import { u1StartCalls } from './u1';
 
 /** Every add-on that starts prints its own way, and where its reference comes from. */
 const REFERENCES: Record<string, string> = {
-  u1: 'Snapmaker Orca 2.4.1 resources/web/flutter_web main.*.js: setPrePrintConfiguration, then startPrintMachineLocalFileWithOptions (server.files.start_local_print on firmware 1.3.0+, else SET_PRINT_PREFERENCES + printer.print.start)',
+  u1: 'Snapmaker Orca 2.4.3 (unchanged since 2.4.1) resources/web/flutter_web main.*.js: setPrePrintConfiguration, then startPrintMachineLocalFileWithOptions (server.files.start_local_print on firmware 1.3.0+, else SET_PRINT_PREFERENCES + printer.print.start)',
   bambu: 'Bambu Studio print job (OrcaSlicer bambu_networking.hpp PrintParams; the MQTT print.project_file fields as ha-bambulab pybambu/commands.py sends them)',
   elegoo: 'OrcaSlicer src/slic3r/Utils/ElegooLink.cpp print(): SDCP Cmd 128 with Calibration_switch, PrintPlatformType, Tlp_Switch',
 };

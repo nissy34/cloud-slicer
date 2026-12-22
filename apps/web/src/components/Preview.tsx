@@ -19,6 +19,7 @@ import {
   type ValueRange,
 } from '../lib/preview-colours';
 import { codeAt } from '../lib/layerCodes';
+import { allPlates, showAllPlates } from '../lib/all-plates';
 import { PHONE } from '../lib/breakpoints';
 import { plateBounds, toolpathWarnings } from '../lib/outside';
 import { useSceneColours } from '../lib/theme';
@@ -74,7 +75,7 @@ function PreviewFailed({ error, size }: { error: string; size: number }) {
     );
   return (
     <div className="coming-soon preview-failed" role="alert">
-      <PlateTabs />
+      <PlateTabs withAll />
       <h1>{t('previewTab.failedTitle')}</h1>
       <p>{t('previewTab.failedHint')}</p>
       <pre className="error-details" data-testid="preview-error">
@@ -443,69 +444,11 @@ function FilamentStats({ stats, used, colours, parts, cost }: { stats: GcodeStat
   const totalCost = cost ?? stats.totalCost;
   const costed = totalCost > 0;
   const totalMm = stats.filaments.reduce((a, f) => a + f.mm, 0);
-  const columns = parts ? PARTS.filter(({ part }) => tools.some((k) => (parts[k + 1]?.[part]?.mm ?? 0) > 0)) : [];
-  const partOf = (k: number, part: FilamentPart) => parts?.[k + 1]?.[part];
-  const add = (cells: ({ g: number; mm: number } | undefined)[]) =>
-    cells.reduce<{ g: number; mm: number }>((a, c) => ({ g: a.g + (c?.g ?? 0), mm: a.mm + (c?.mm ?? 0) }), { g: 0, mm: 0 });
-  // As desktop: a filament's total is its columns added up, shown when there is more than Model.
-  const rowTotal = (k: number) => add(columns.map(({ part }) => partOf(k, part)));
-  const columnTotal = (part: FilamentPart) => add(tools.map((k) => partOf(k, part)));
-  const totalColumn = columns.some(({ part }) => part !== 'model');
-  const grandTotal = add(tools.map(rowTotal));
+  const split = !!parts && partColumns(tools, parts).length > 0;
   return (
     <div className="filament-stats" data-testid="filament-stats">
-      {columns.length > 0 ? (
-        <table className="filament-table">
-          <thead>
-            <tr>
-              <th>{t('previewTab.filament')}</th>
-              {columns.map((c) => (
-                <th key={c.part}>{t(c.title)}</th>
-              ))}
-              {totalColumn && <th>{t('previewTab.total')}</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {tools.map((k) => {
-              const total = rowTotal(k);
-              return (
-                <tr key={k} data-filament={k + 1}>
-                  <td>
-                    <span className="dot" style={{ background: colours[k] ?? '#ccc' }} />
-                    {k + 1}
-                  </td>
-                  {columns.map(({ part }) => {
-                    const p = partOf(k, part);
-                    return <td key={part}>{p ? <Use g={p.g} mm={p.mm} /> : <span className="none">–</span>}</td>;
-                  })}
-                  {totalColumn && (
-                    <td className="filament-total">
-                      <Use g={total.g} mm={total.mm} />
-                    </td>
-                  )}
-                </tr>
-              );
-            })}
-          </tbody>
-          <tfoot>
-            <tr>
-              <td>{t('previewTab.total')}</td>
-              {columns.map(({ part }) => {
-                const c = columnTotal(part);
-                return (
-                  <td key={part}>
-                    <Use g={c.g} mm={c.mm} />
-                  </td>
-                );
-              })}
-              {totalColumn && (
-                <td className="filament-total">
-                  <Use g={grandTotal.g} mm={grandTotal.mm} />
-                </td>
-              )}
-            </tr>
-          </tfoot>
-        </table>
+      {split ? (
+        <PartsTable tools={tools} parts={parts!} colours={colours} />
       ) : (
         tools.map((k) => {
           const f = stats.filaments[k];
@@ -523,7 +466,7 @@ function FilamentStats({ stats, used, colours, parts, cost }: { stats: GcodeStat
           );
         })
       )}
-      <div className={columns.length > 0 ? 'stats-total split' : 'stats-total'}>
+      <div className={split ? 'stats-total split' : 'stats-total'}>
         <span>{t('previewTab.total')}</span>
         <span>
           {grams(stats.totalGrams)} · {metres(totalMm)}
@@ -534,6 +477,127 @@ function FilamentStats({ stats, used, colours, parts, cost }: { stats: GcodeStat
         <span data-testid="tool-changes">{stats.toolChanges}</span>
       </div>
       {!costed && <p className="legend-note">{t('previewTab.costHint')}</p>}
+    </div>
+  );
+}
+
+/** The columns of desktop's filament table some filament used. */
+const partColumns = (tools: number[], parts: NonNullable<SliceResult['filamentParts']>) => PARTS.filter(({ part }) => tools.some((k) => (parts[k + 1]?.[part]?.mm ?? 0) > 0));
+
+/**
+ * Desktop's filament table: what each filament (0-based `tools`) went into, the
+ * model, support, flushing and the prime tower (columns none used are left out),
+ * its total when there is more than Model, and a Total row.
+ */
+function PartsTable({ tools, parts, colours }: { tools: number[]; parts: NonNullable<SliceResult['filamentParts']>; colours: string[] }) {
+  const { t } = useTranslation();
+  const columns = partColumns(tools, parts);
+  const partOf = (k: number, part: FilamentPart) => parts[k + 1]?.[part];
+  const add = (cells: ({ g: number; mm: number } | undefined)[]) =>
+    cells.reduce<{ g: number; mm: number }>((a, c) => ({ g: a.g + (c?.g ?? 0), mm: a.mm + (c?.mm ?? 0) }), { g: 0, mm: 0 });
+  // As desktop: a filament's total is its columns added up, shown when there is more than Model.
+  const rowTotal = (k: number) => add(columns.map(({ part }) => partOf(k, part)));
+  const columnTotal = (part: FilamentPart) => add(tools.map((k) => partOf(k, part)));
+  const totalColumn = columns.some(({ part }) => part !== 'model');
+  const grandTotal = add(tools.map(rowTotal));
+  return (
+    <table className="filament-table">
+      <thead>
+        <tr>
+          <th>{t('previewTab.filament')}</th>
+          {columns.map((c) => (
+            <th key={c.part}>{t(c.title)}</th>
+          ))}
+          {totalColumn && <th>{t('previewTab.total')}</th>}
+        </tr>
+      </thead>
+      <tbody>
+        {tools.map((k) => {
+          const total = rowTotal(k);
+          return (
+            <tr key={k} data-filament={k + 1}>
+              <td>
+                <span className="dot" style={{ background: colours[k] ?? '#ccc' }} />
+                {k + 1}
+              </td>
+              {columns.map(({ part }) => {
+                const p = partOf(k, part);
+                return <td key={part}>{p ? <Use g={p.g} mm={p.mm} /> : <span className="none">–</span>}</td>;
+              })}
+              {totalColumn && (
+                <td className="filament-total">
+                  <Use g={total.g} mm={total.mm} />
+                </td>
+              )}
+            </tr>
+          );
+        })}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td>{t('previewTab.total')}</td>
+          {columns.map(({ part }) => {
+            const c = columnTotal(part);
+            return (
+              <td key={part}>
+                <Use g={c.g} mm={c.mm} />
+              </td>
+            );
+          })}
+          {totalColumn && (
+            <td className="filament-total">
+              <Use g={grandTotal.g} mm={grandTotal.mm} />
+            </td>
+          )}
+        </tr>
+      </tfoot>
+    </table>
+  );
+}
+
+/**
+ * Desktop's "Statistics of All Plates", picked from the plate list: once every
+ * plate with something to print is sliced, each filament's use added up over
+ * them, the total time and cost. Until then how many are sliced, and Slice all.
+ */
+function AllPlatesStats() {
+  const { t } = useTranslation();
+  const project = useSlicer((s) => s.project);
+  const slices = useSlicer((s) => s.slices);
+  const colours = useSlicer((s) => (s.palette.length ? s.palette : (s.selection?.colours ?? NO_COLOURS)));
+  const job = useSlicer((s) => s.job);
+  const engine = useSlicer((s) => s.engine);
+  const all = allPlates(project, slices);
+  const done = all.sliced.length === all.plates.length;
+  const tools = Object.keys(all.parts).map((k) => Number(k) - 1).sort((a, b) => a - b);
+  return (
+    <div className="coming-soon all-plates" data-testid="all-plates">
+      <PlateTabs withAll />
+      <div className="card all-plates-card">
+        <h2>{t('previewTab.allPlatesTitle')}</h2>
+        {done ? (
+          <>
+            {tools.length > 0 && <PartsTable tools={tools} parts={all.parts} colours={colours} />}
+            <div className="all-plates-totals">
+              <span>{t('previewTab.totalTime')}</span>
+              <span data-testid="all-plates-time">{formatClock(all.seconds)}</span>
+              <span>{t('previewTab.cost')}</span>
+              <span>{all.cost ? money(all.cost) : '–'}</span>
+            </div>
+          </>
+        ) : (
+          <>
+            <p>{t('previewTab.platesSliced', { sliced: all.sliced.length, count: all.plates.length })}</p>
+            {job.kind === 'slicing' ? (
+              <p className="muted">{t('previewTab.slicingPlateN', { plate: job.plate + 1 })}</p>
+            ) : (
+              <button className="primary" disabled={engine !== 'ready'} onClick={() => void useSlicer.getState().sliceAll()}>
+                {t('previewTab.sliceAll')}
+              </button>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }
@@ -650,7 +714,7 @@ function Unsliced({ preview }: { preview: PreviewMesh }) {
         <CameraViews handle={views} box={box} />
       </Canvas>
       <ViewButtons handle={views} />
-      <PlateTabs />
+      <PlateTabs withAll />
       <div className="unsliced" role="status" data-testid="not-sliced">
         {slicingPlate === plate ? (
           <span>{plates > 1 ? t('previewTab.slicingPlateN', { plate: plate + 1 }) : t('previewTab.slicingThePlate')}</span>
@@ -727,13 +791,17 @@ export function Preview() {
   const plates = useSlicer((s) => s.project?.plates.length ?? 0);
   const onPlate = useSlicer((s) => s.project?.plates[s.plate]?.objects.length ?? 0);
   const preview = useSlicer((s) => s.preview);
+  const project = useSlicer((s) => s.project);
+  const allShown = useSlicer((s) => s.allPlatesShown);
 
+  // Desktop's all-plates item in the plate list shows the totals instead of a plate.
+  if (allShown && showAllPlates(project)) return <AllPlatesStats />;
   // Before slicing, desktop shows the plate's models see-through.
   if (!gcode && onPlate && preview?.positions.length) return <Unsliced preview={preview} />;
   if (!gcode && slicingPlate === plate) {
     return (
       <div className="coming-soon">
-        <PlateTabs />
+        <PlateTabs withAll />
         <h1>{plates > 1 ? t('previewTab.slicingPlateTitle', { plate: plate + 1 }) : t('previewTab.slicingPlateTitleOne')}</h1>
         <p>{t('previewTab.toolpathsWhenDone')}</p>
       </div>
@@ -742,7 +810,7 @@ export function Preview() {
   if (!gcode && plates > 1) {
     return (
       <div className="coming-soon">
-        <PlateTabs />
+        <PlateTabs withAll />
         <h1>{t('previewTab.plateNotSlicedTitle', { plate: plate + 1 })}</h1>
         <p>
           {!onPlate
@@ -801,7 +869,7 @@ export function Preview() {
         />
       </Canvas>
       <ViewButtons handle={views} className="over-slider" />
-      <PlateTabs />
+      <PlateTabs withAll />
       <div className="legend" data-testid="legend">
         <div className="legend-head">
           <Picker

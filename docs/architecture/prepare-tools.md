@@ -87,6 +87,17 @@ Desktop Orca's Prepare tools, one by one, each backed by Orca's own code.
   the plate menu, because phones have no Ctrl+C / Ctrl+X / Ctrl+V. "Move to plate" (object
   and group menus) puts the copies on the same spot of another plate, or a new one, and
   shows that plate.
+- "Subdivide mesh (loses paint)" is desktop's "Subdivision mesh (Lost color)"
+  (`ObjectList::smooth_mesh`) in the object and part menus: Orca's
+  `TriangleMeshDeal::smooth_triangle_mesh` (igl::loop), four triangles for one, on the
+  object's model parts (negative parts, modifiers and blockers keep their shape) or the
+  chosen part, one undo step. Paint is dropped (`reset_extra_facets`), like desktop.
+  Greyed out when a part has holes (the project's `holes` per volume, desktop's
+  `can_smooth_mesh`); past 1 million triangles it asks first. OrcaSlicer's version hands
+  any mesh to igl::loop, which crashes on repeated faces or an edge shared by three
+  faces, so the upstream engine first runs Snapmaker 2.4.3's clean-up and refuses those.
+  libigl runs its loops one at a time here (`IGL_PARALLEL_FOR_FORCE_SERIAL`): its own
+  threads found no free browser worker after Simplify, and Subdivide never finished.
 - Mesh boolean: the toolbar's card is desktop's (two parts). The object menu's "Mesh
   boolean" joins all the object's parts into one in a single step (greyed out with one
   part); negative parts and modifiers stay. The engine takes `b = -1` for "all the other
@@ -160,6 +171,11 @@ Like desktop's Cut (C), on Orca's own `Cut` class (`CutUtils.cpp`).
   (`grooveSurface` in `lib/cut.ts`) at the gizmo, and the request sends `groove` and
   `spot` (where the gizmo is on the plane). No connectors, moved pieces or parts of
   one object with a dovetail; Cut is off while its sloping sides cross (`grooveFits`).
+  "Several" is desktop's Multiple (both engines since Snapmaker Orca 2.4.2 / OrcaSlicer
+  2.5.4): Count (1 to 100) tongues side by side along the plane's X, centred, each slot
+  `gap + grooveWidth` from the next (`grooveWidth` is Orca's `calculate_groove_width`,
+  with the object's bounding sphere as its radius, like desktop's `m_radius`). Gap is
+  greyed out with one tongue and capped at the plate's longer side / (count - 1).
 - Tilting turns the plane about the gizmo, like desktop: `turnPlane` keeps the gizmo's
   point and changes the position; the store's `cutSpot` is where the gizmo sits on the
   plane. While cutting, a press on the model does not move it.
@@ -194,5 +210,5 @@ Over 1M triangles on a plate slows slicing and can crash a phone's tab.
 
 ## Open
 
-- Cut has neither desktop's line cut nor connector auto-place, nor upstream Orca's several dovetails in a row. Simplify remaps painting onto the simplified mesh. No assembly view,
+- Cut has neither desktop's line cut nor connector auto-place. Simplify remaps painting onto the simplified mesh. No assembly view,
   Reload from disk or text styles (left out).

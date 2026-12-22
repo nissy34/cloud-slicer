@@ -13,6 +13,8 @@
     "ownSettingsTip": "このプレートには独自の設定があります",
     "ownSettings": "独自の設定あり",
     "plateSettings": "プレート設定",
-    "plateNSettings": "プレート {{n}} の設定"
+    "plateNSettings": "プレート {{n}} の設定",
+    "allPlates": "すべてのプレート",
+    "allPlatesTip": "すべてのプレートのフィラメント・時間・コストの合計。未スライスのプレートをスライスします。"
   }
 }

@@ -34,6 +34,10 @@
     "sendShort": "Envoyer",
     "simplify": "Simplifier le modèle",
     "blockedTip": "En impression objet par objet, la tête d’impression heurterait un objet : voir le message à côté de ce bouton",
-    "upToDateTip": "Déjà découpé. Modifiez quelque chose pour découper à nouveau."
+    "upToDateTip": "Déjà découpé. Modifiez quelque chose pour découper à nouveau.",
+    "sliceMenu": "Autres façons de découper",
+    "sliceAll": "Tout découper",
+    "sliceAllTip": "Découpe l'un après l'autre les {{count}} plateaux pas encore découpés.",
+    "allSliced": "Tous les plateaux sont découpés."
   }
 }

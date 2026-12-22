@@ -33,6 +33,10 @@
     "sendShort": "Küldés",
     "simplify": "Modell egyszerűsítése",
     "blockedTip": "Objektumonkénti nyomtatásnál a nyomtatófej nekiütközne egy objektumnak: lásd az üzenetet a gomb mellett",
-    "upToDateTip": "Már szeletelve. Változtasson valamit az újraszeleteléshez."
+    "upToDateTip": "Már szeletelve. Változtasson valamit az újraszeleteléshez.",
+    "sliceMenu": "További szeletelési módok",
+    "sliceAll": "Összes szeletelése",
+    "sliceAllTip": "Egymás után szeleteli a még nem szeletelt {{count}} tálcát.",
+    "allSliced": "Minden tálca szeletelve van."
   }
 }

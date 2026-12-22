@@ -13,6 +13,8 @@
     "ownSettingsTip": "Bu plakanın kendi ayarları var",
     "ownSettings": "kendi ayarları var",
     "plateSettings": "Plaka ayarları",
-    "plateNSettings": "{{n}}. plaka ayarları"
+    "plateNSettings": "{{n}}. plaka ayarları",
+    "allPlates": "Tüm plakalar",
+    "allPlatesTip": "Tüm plakaların filament, süre ve maliyeti birlikte; henüz dilimlenmemiş plakaları dilimler."
   }
 }

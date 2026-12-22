@@ -13,6 +13,8 @@
     "ownSettingsTip": "Ennek a tálcának saját beállításai vannak",
     "ownSettings": "saját beállításai vannak",
     "plateSettings": "Tálcabeállítások",
-    "plateNSettings": "{{n}}. tálca beállításai"
+    "plateNSettings": "{{n}}. tálca beállításai",
+    "allPlates": "Minden tálca",
+    "allPlatesTip": "Az összes tálca filamentje, ideje és költsége együtt; leszeleteli a még nem szeletelt tálcákat."
   }
 }

@@ -53,6 +53,9 @@
     "typesHidden_one": "Paslėptas 1 linijos tipas.",
     "typesHidden_few": "Paslėpti {{count}} linijų tipai.",
     "typesHidden_many": "Paslėpto {{count}} linijos tipo.",
-    "typesHidden_other": "Paslėpta {{count}} linijų tipų."
+    "typesHidden_other": "Paslėpta {{count}} linijų tipų.",
+    "allPlatesTitle": "Visos plokštės",
+    "platesSliced": "Sluoksniuota {{sliced}} iš {{count}} plokščių",
+    "sliceAll": "Sluoksniuoti viską"
   }
 }

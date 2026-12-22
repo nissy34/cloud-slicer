@@ -53,6 +53,9 @@
     "typesHidden_one": "Скрыт 1 тип линий.",
     "typesHidden_few": "Скрыто {{count}} типа линий.",
     "typesHidden_many": "Скрыто {{count}} типов линий.",
-    "typesHidden_other": "Скрыто {{count}} типа линий."
+    "typesHidden_other": "Скрыто {{count}} типа линий.",
+    "allPlatesTitle": "Все столы",
+    "platesSliced": "Нарезано столов: {{sliced}} из {{count}}",
+    "sliceAll": "Нарезать все"
   }
 }

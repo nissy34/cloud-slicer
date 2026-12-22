@@ -47,6 +47,16 @@ describe("OrcaSlicer 2.5's rules", () => {
     // Snapmaker Orca has no such rule.
     expect(optionStates({ ...base, top_surface_density: '0%' }, ctx).disabled.has('top_surface_pattern')).toBe(false);
   });
+  it('spiral vase keeps its bottom shell thickness (2.5.4)', () => {
+    const vase = { ...base, spiral_mode: '1' };
+    expect(optionStates(vase, orca).disabled.has('bottom_shell_thickness')).toBe(false);
+    expect(optionStates(vase, ctx).disabled.has('bottom_shell_thickness')).toBe(true);
+  });
+  it('the Type 1 prime tower greys the prime volume (2.5.4)', () => {
+    const tower = { ...base, enable_prime_tower: '1' };
+    expect(optionStates({ ...tower, wipe_tower_type: 'type1' }, orca).disabled.has('prime_volume')).toBe(true);
+    expect(optionStates({ ...tower, wipe_tower_type: 'type2' }, orca).disabled.has('prime_volume')).toBe(false);
+  });
   it('adaptive infill shows for gyroid below 100% and hides gyroid_optimized', () => {
     const on = optionStates({ ...base, adaptive_infill_mode: 'smooth_blend', gyroid_optimized: '1' }, orca);
     expect(on.hidden.has('adaptive_infill_mode')).toBe(false);

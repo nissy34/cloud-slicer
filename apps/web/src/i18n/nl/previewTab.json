@@ -51,6 +51,9 @@
     "total": "Totaal",
     "totalTime": "Totale tijd",
     "typesHidden_one": "1 lijntype verborgen.",
-    "typesHidden_other": "{{count}} lijntypen verborgen."
+    "typesHidden_other": "{{count}} lijntypen verborgen.",
+    "allPlatesTitle": "Alle platen",
+    "platesSliced": "{{sliced}} van {{count}} platen gesliced",
+    "sliceAll": "Alles slicen"
   }
 }

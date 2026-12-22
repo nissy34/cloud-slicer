@@ -50,6 +50,9 @@
     "toolpathsWhenDone": "完成后，其刀路会显示在这里。",
     "total": "总计",
     "totalTime": "总时间",
-    "typesHidden_other": "已隐藏 {{count}} 种线型。"
+    "typesHidden_other": "已隐藏 {{count}} 种线型。",
+    "allPlatesTitle": "所有盘",
+    "platesSliced": "已切片 {{sliced}}/{{count}} 个盘",
+    "sliceAll": "全部切片"
   }
 }

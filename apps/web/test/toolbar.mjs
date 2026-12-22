@@ -249,11 +249,17 @@ try {
     if (!(await cut.getByRole('button', { name: 'Cut', exact: true }).isDisabled())) fail('a dovetail whose sides cross can still be cut');
     await typeCut('Dovetail width', '10');
     await typeCut('Flap angle', '60');
+    // Desktop's Multiple: Gap is off with one tongue, and two tongues still cut in two.
+    if (!(await cut.getByLabel('Space between tongues').isDisabled())) fail('Gap is offered with one tongue');
+    await typeCut('Number of tongues', '2');
+    if (await cut.getByLabel('Space between tongues').isDisabled()) fail('Gap is off with two tongues');
+    await cut.getByText(/middle is [\d.]+ mm from the next/).waitFor({ timeout: 5000 }).catch(() => fail('no spacing shown for two tongues'));
+    if (shots) await page.screenshot({ path: join(shots, 'dovetail-two-tongues-desktop.png') });
     await cut.getByRole('button', { name: 'Cut', exact: true }).click();
     await page.waitForFunction(() => document.querySelectorAll('ul.objects > li.object').length === 3, null, { timeout: 60000 });
     await page.locator('body').press('Control+z');
     await page.waitForFunction(() => document.querySelectorAll('ul.objects > li.object').length === 2, null, { timeout: 60000 });
-    console.log('a dovetail cut: two halves, and undo puts the boat back');
+    console.log('a dovetail cut with two tongues: two halves, and undo puts the boat back');
     await objectRows(page).first().locator('.object-name').click();
 
     // Simplify (from the object list): the count it would leave, then Apply
@@ -408,7 +414,7 @@ try {
     }
     if (!menuAt) fail('a right click on an object opened no menu');
     else {
-      for (const name of ['Clone…', 'Center', 'Split', 'Mirror', 'Delete', 'Auto orient', 'Simplify model', 'Printable', 'Rename…', 'Change filament', 'Object settings', 'Scale to fit the plate', 'Units', 'Replace with STL…', 'Export as STL'])
+      for (const name of ['Clone…', 'Center', 'Split', 'Mirror', 'Delete', 'Auto orient', 'Simplify model', 'Subdivide mesh (loses paint)', 'Printable', 'Rename…', 'Change filament', 'Object settings', 'Scale to fit the plate', 'Units', 'Replace with STL…', 'Export as STL'])
         await objectMenu.getByRole(/^(Printable)$/.test(name) ? 'menuitemcheckbox' : 'menuitem', { name, exact: true }).waitFor({ timeout: 3000 });
       await objectMenu.getByRole('menuitem', { name: 'Mirror' }).click();
       await objectMenu.getByRole('menuitem', { name: 'Along X axis' }).waitFor();
@@ -432,6 +438,36 @@ try {
     await objectMenu.getByRole('menuitem', { name: 'Simplify model' }).click();
     await page.getByRole('region', { name: 'Simplify' }).getByRole('button', { name: 'Done' }).click();
     console.log('Simplify model opens the Simplify panel');
+
+    // Subdivide mesh on the small tetrahedron (Simplify's preview of a subdivided
+    // boat takes minutes): four triangles for one, and Ctrl+Z brings the old mesh back.
+    {
+      // Its triangles, from Simplify model's panel.
+      const count = async () => {
+        await more(1).click();
+        await objectMenu.getByRole('menuitem', { name: 'Simplify model' }).click();
+        const panel = page.getByRole('region', { name: 'Simplify' });
+        await page.waitForFunction(() => /→/.test(document.querySelector('[aria-label="Triangles"]')?.textContent ?? ''), null, { timeout: 60000 });
+        const n = Number((await panel.getByLabel('Triangles').innerText()).match(/([\d,]+) triangles/)[1].replace(/,/g, ''));
+        await panel.getByRole('button', { name: 'Done' }).click();
+        return n;
+      };
+      const plain = await count();
+      await more(1).click();
+      await objectMenu.getByRole('menuitem', { name: 'Subdivide mesh (loses paint)' }).click();
+      await objectMenu.waitFor({ state: 'detached' });
+      // Done once the project has the new mesh (the menu's request ends in a new project).
+      await page.waitForTimeout(1500);
+      await page.getByTestId('actionbar').getByText('Subdivide mesh…').waitFor({ state: 'hidden', timeout: 120000 });
+      const finer = await count();
+      if (finer !== plain * 4) fail(`subdivide should make four triangles of each: ${plain} -> ${finer}`);
+      await page.locator('body').press('Control+z');
+      await page.waitForTimeout(500);
+      const back = await count();
+      if (back !== plain) fail(`undo should bring the old mesh back: ${back} vs ${plain}`);
+      await objectRows(page).first().locator('.object-name').click();
+      console.log(`subdivide: ${plain} -> ${finer} triangles, undo brings ${back} back`);
+    }
 
     // Clone 2, arranged: two more objects; undo (twice: clone, then arrange) takes them back.
     await more(0).click();

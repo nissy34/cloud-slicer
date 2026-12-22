@@ -11,7 +11,7 @@ Slice, send and watch your prints from anywhere. Nothing to install.
 
 ![Free](https://img.shields.io/badge/price-free-2ea44f)
 ![Open source](https://img.shields.io/badge/license-AGPL--3.0-blue)
-![Engine](https://img.shields.io/badge/engine-Snapmaker%20Orca%202.4.1%20%C2%B7%20OrcaSlicer%202.5-6f42c1)
+![Engine](https://img.shields.io/badge/engine-Snapmaker%20Orca%202.4.3%20%C2%B7%20OrcaSlicer%202.5-6f42c1)
 ![No telemetry](https://img.shields.io/badge/telemetry-none-lightgrey)
 
 <picture>
@@ -24,7 +24,7 @@ Slice, send and watch your prints from anywhere. Nothing to install.
 ## Why Cloud Slicer
 
 - **The real engine, not a lookalike.** OrcaSlicer's own slicing code runs right in the
-  browser tab, so your G-code matches desktop. Pick Snapmaker Orca 2.4.1 or OrcaSlicer
+  browser tab, so your G-code matches desktop. Pick Snapmaker Orca 2.4.3 or OrcaSlicer
   2.5 per project.
 - **Works on a phone.** One app that fits a big screen and a small one, with tabs at the
   bottom on phones. Install it to your home screen like any app.
@@ -104,8 +104,8 @@ read) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | Path | What |
 |---|---|
 | `engine/` | The engine: Snapmaker Orca's libslic3r in WebAssembly with an embind API, its build, patches, and a Node CLI and tests. See [engine/README.md](engine/README.md) |
-| `engine/orcaslicer/` | Submodule: upstream Snapmaker Orca, pinned to v2.4.1 |
-| `engine/orcaslicer-upstream/` | Submodule: OrcaSlicer, pinned to v2.5.0, the second engine (engine/README.md, "Two engines") |
+| `engine/orcaslicer/` | Submodule: upstream Snapmaker Orca, pinned to v2.4.3 |
+| `engine/orcaslicer-upstream/` | Submodule: OrcaSlicer, pinned to v2.5.4, the second engine (engine/README.md, "Two engines") |
 | `apps/web/` | The web app (React + TypeScript + Vite) and its Cloudflare Pages Functions. See [apps/web/README.md](apps/web/README.md) |
 | `apps/device-bridge/` | The bridge that lets the Device tab reach printers on a home network: one small Go program per system and chip, and the Mac/Linux installer. See [apps/device-bridge/README.md](apps/device-bridge/README.md) |
 | `apps/device-relay/` | The relay Worker between browsers and bridges. See [apps/device-relay/README.md](apps/device-relay/README.md) and [SECURITY.md](apps/device-relay/SECURITY.md) |

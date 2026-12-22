@@ -13,6 +13,8 @@
     "ownSettingsTip": "Dit printbed heeft eigen instellingen",
     "ownSettings": "heeft eigen instellingen",
     "plateSettings": "Printbedinstellingen",
-    "plateNSettings": "Instellingen van printbed {{n}}"
+    "plateNSettings": "Instellingen van printbed {{n}}",
+    "allPlates": "Alle platen",
+    "allPlatesTip": "Filament, tijd en kosten van alle platen samen; slicet de platen die nog niet gesliced zijn."
   }
 }

@@ -70,7 +70,24 @@ async function read(flavor) {
   // (profiles/<brand>.json, see engine/scripts/bundle-profiles.mjs).
   const dir = join(dirname(ENGINES[flavor].profiles), 'profiles');
   const catalog = existsSync(join(dir, 'catalog.json')) ? JSON.parse(readFileSync(join(dir, 'catalog.json'), 'utf8')) : { vendors: [] };
-  for (const v of catalog.vendors) if (v.file) writeProfiles(engine, JSON.parse(readFileSync(join(dir, v.file), 'utf8')));
+  // Each system preset's old names ("renamed_from"): Snapmaker Orca 2.4.3 renamed
+  // most U1 filaments per nozzle, and presets and projects saved before keep the old ones.
+  const renamed = {};
+  const oldNames = (bundle) => {
+    for (const text of Object.values(bundle.files ?? {})) {
+      if (!text.includes('"renamed_from"')) continue;
+      try {
+        const j = JSON.parse(text);
+        if (j.name && j.renamed_from) renamed[j.name] = String(j.renamed_from).split(';').map((n) => n.trim().replace(/^"|"$/g, '')).filter(Boolean);
+      } catch {}
+    }
+  };
+  oldNames(JSON.parse(readFileSync(ENGINES[flavor].profiles, 'utf8')));
+  for (const v of catalog.vendors) if (v.file) {
+    const bundle = JSON.parse(readFileSync(join(dir, v.file), 'utf8'));
+    oldNames(bundle);
+    writeProfiles(engine, bundle);
+  }
   if (catalog.vendors.some((v) => v.file)) call(engine, 'presetsLoad', DATA_DIR);
   const options = JSON.parse(engine.configOptionsJson());
   const printers = JSON.parse(engine.presetsPrinters()).filter((p) => p.system);
@@ -83,7 +100,7 @@ async function read(flavor) {
     ])
       for (const x of list) if (x.system) (presets[type][x.name] ??= { ...x, printers: [] }).printers.push(p.name);
   }
-  return { options, presets };
+  return { options, presets, renamed };
 }
 
 function sharedSettings(snap, orca) {
@@ -181,6 +198,12 @@ function names(from, to) {
   for (const p of Object.values(from.presets.printer)) out.printer[p.name] = matchPrinter(p, to.presets.printer);
   for (const type of ['process', 'filament'])
     for (const p of Object.values(from.presets[type])) out[type][p.name] = matchPreset(type, p, to.presets[type], out.printer);
+  // A preset's old names stand in like it does. Snapmaker's old "Generic PLA" is
+  // also a Bambu Lab preset's name; the table has one entry a name, and it keeps
+  // the U1's, as it did when Snapmaker's own preset had that name.
+  for (const type of Object.keys(out))
+    for (const p of Object.values(from.presets[type]))
+      for (const old of from.renamed[p.name] ?? []) out[type][old] = out[type][p.name] || p.name;
   for (const type of Object.keys(out))
     out[type] = Object.fromEntries(
       Object.entries(out[type])

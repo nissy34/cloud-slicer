@@ -6,7 +6,7 @@ why: [README.md](README.md) (the docs map) and [architecture/](architecture/).
 
 ## Slicing, Prepare, Preview and the app
 
-- **Slices like desktop Snapmaker Orca 2.4.1**, because it is the same engine: STL, OBJ,
+- **Slices like desktop Snapmaker Orca 2.4.3**, because it is the same engine: STL, OBJ,
   AMF and 3MF projects, Bambu Studio 3MF files with painted colours, per-part filaments,
   multi-plate projects. Plate thumbnails go into the G-code, like desktop. Each plate keeps
   its own slice: pick another plate while one slices (it shows at once and the slice goes on,
@@ -40,7 +40,7 @@ why: [README.md](README.md) (the docs map) and [architecture/](architecture/).
   works in both engines: settings both have (605, listed in `apps/web/src/lib/shared-settings.json`)
   stay the same in both, while G-code, Snapmaker's high flow values and settings only one engine
   has are kept per engine, each on its own base preset (`apps/web/src/lib/preset-engines.ts`).
-- **Two engines, chosen per project**: Snapmaker Orca 2.4.1 or OrcaSlicer 2.5. The Slicer engine
+- **Two engines, chosen per project**: Snapmaker Orca 2.4.3 or OrcaSlicer 2.5. The Slicer engine
   picker above the printer names both engines with their versions in small grey words (read from
   each engine's `version.inc` at build time; phones too, where the top bar has no room for the engine
   tag), as do the setup wizard's engine cards, and switches an open project to the other engine, like desktop's

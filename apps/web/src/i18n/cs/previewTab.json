@@ -53,6 +53,9 @@
     "typesHidden_one": "1 typ čáry skryt.",
     "typesHidden_few": "{{count}} typy čar skryty.",
     "typesHidden_many": "{{count}} typu čar skryto.",
-    "typesHidden_other": "{{count}} typů čar skryto."
+    "typesHidden_other": "{{count}} typů čar skryto.",
+    "allPlatesTitle": "Všechny podložky",
+    "platesSliced": "Slicováno {{sliced}} z {{count}} podložek",
+    "sliceAll": "Slicovat vše"
   }
 }

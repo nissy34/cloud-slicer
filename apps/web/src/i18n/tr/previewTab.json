@@ -51,6 +51,9 @@
     "total": "Toplam",
     "totalTime": "Toplam süre",
     "typesHidden_one": "1 çizgi türü gizli.",
-    "typesHidden_other": "{{count}} çizgi türü gizli."
+    "typesHidden_other": "{{count}} çizgi türü gizli.",
+    "allPlatesTitle": "Tüm plakalar",
+    "platesSliced": "{{count}} plakadan {{sliced}} tanesi dilimlendi",
+    "sliceAll": "Tümünü dilimle"
   }
 }

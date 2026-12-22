@@ -13,6 +13,8 @@
     "ownSettingsTip": "Ši plokštė turi savo parametrus",
     "ownSettings": "turi savo parametrus",
     "plateSettings": "Plokštės parametrai",
-    "plateNSettings": "Plokštės {{n}} parametrai"
+    "plateNSettings": "Plokštės {{n}} parametrai",
+    "allPlates": "Visos plokštės",
+    "allPlatesTip": "Visų plokščių gija, laikas ir kaina kartu; sluoksniuoja dar nesluoksniuotas plokštes."
   }
 }

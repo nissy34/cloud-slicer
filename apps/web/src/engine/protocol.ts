@@ -134,6 +134,9 @@ export interface VolumeInfo {
   scale: [number, number, number];
   /** Its mesh's size before its own scale, mm. */
   meshSize: [number, number, number];
+  /** Its triangles, and whether its mesh is open (then it can't be subdivided). */
+  faces: number;
+  holes: boolean;
 }
 export interface InstanceInfo {
   plate: number;

@@ -115,6 +115,7 @@ for the rest):
 | `test/cancel.mjs` | Cancel stops the slice in the engine, and a change while slicing drops its result |
 | `test/background-slice.mjs` | Screen kept awake and progress in the tab title while slicing; "Slicing done" notification when it ends hidden |
 | `test/plate-switch.mjs` | Picking another plate while one slices shows it at once and keeps the slice; each plate keeps its slice in Prepare and Preview |
+| `test/all-plates.mjs` | Slice all from the Slice menu and from Preview's All plates item; the all-plates totals add up the plates' slices (filament, time, cost) |
 | `test/restart.mjs` | After an engine crash (mid-slice or after), the engine restarts and reopens the project |
 | `test/heavy.mjs` | A model with over a million triangles offers Simplify, which brings it to about half a million; on a phone the question comes before it is drawn (Cancel, Simplify, Open as is, Don't ask again) |
 | `test/device-smoke.mjs` | Device tab through relay and bridge to a mock U1, and direct to a mock Klipper printer |

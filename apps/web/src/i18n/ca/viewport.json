@@ -13,6 +13,8 @@
     "ownSettingsTip": "Aquesta safata té paràmetres propis",
     "ownSettings": "té paràmetres propis",
     "plateSettings": "Paràmetres de la safata",
-    "plateNSettings": "Paràmetres de la safata {{n}}"
+    "plateNSettings": "Paràmetres de la safata {{n}}",
+    "allPlates": "Totes les plaques",
+    "allPlatesTip": "Filament, temps i cost de totes les plaques juntes; lamina les que encara no ho estan."
   }
 }

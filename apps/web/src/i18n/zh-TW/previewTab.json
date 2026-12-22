@@ -50,6 +50,9 @@
     "toolpathsWhenDone": "完成後會在這裡顯示它的工具路徑。",
     "total": "總計",
     "totalTime": "總時間",
-    "typesHidden_other": "已隱藏 {{count}} 種線條類型。"
+    "typesHidden_other": "已隱藏 {{count}} 種線條類型。",
+    "allPlatesTitle": "所有盤",
+    "platesSliced": "已切片 {{sliced}}/{{count}} 個盤",
+    "sliceAll": "全部切片"
   }
 }

@@ -32,6 +32,10 @@
     "sendShort": "发送",
     "simplify": "简化模型",
     "blockedTip": "逐件打印时，工具头会撞到对象：请查看此按钮旁边的提示",
-    "upToDateTip": "已切片。修改内容后可重新切片。"
+    "upToDateTip": "已切片。修改内容后可重新切片。",
+    "sliceMenu": "更多切片方式",
+    "sliceAll": "全部切片",
+    "sliceAllTip": "依次切片尚未切片的 {{count}} 个盘。",
+    "allSliced": "所有盘都已切片。"
   }
 }

@@ -13,6 +13,8 @@
     "ownSettingsTip": "Tato deska má vlastní nastavení",
     "ownSettings": "má vlastní nastavení",
     "plateSettings": "Nastavení desky",
-    "plateNSettings": "Nastavení desky {{n}}"
+    "plateNSettings": "Nastavení desky {{n}}",
+    "allPlates": "Všechny podložky",
+    "allPlatesTip": "Filament, čas a cena všech podložek dohromady; naslicuje dosud neslicované podložky."
   }
 }

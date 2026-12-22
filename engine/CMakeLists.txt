@@ -72,6 +72,11 @@ add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-Wno-missing-template-arg-list-aft
 # (VoronoiUtilsCgal, MeshBoolean, CutSurface) can be wrong. CGAL's supported
 # fallback widens each bound by one ulp via nextafter().
 add_compile_definitions(CGAL_ALWAYS_ROUND_TO_NEAREST=1)
+# libigl's parallel_for starts its own std::threads (one per core) instead of
+# using TBB. In the browser each needs a free pthread worker; after another
+# tool (Simplify) has the TBB workers busy, none is left and the call never
+# returns (Subdivide mesh hung). libigl's own switch makes those loops serial.
+add_compile_definitions(IGL_PARALLEL_FOR_FORCE_SERIAL=1)
 
 # Engine source patches (engine/patches/*.patch, paths relative to the
 # orcaslicer submodule); patches/<flavor>/ holds the ones for one engine only.

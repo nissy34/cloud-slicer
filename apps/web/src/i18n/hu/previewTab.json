@@ -51,6 +51,9 @@
     "total": "Összesen",
     "totalTime": "Teljes idő",
     "typesHidden_one": "1 vonaltípus elrejtve.",
-    "typesHidden_other": "{{count}} vonaltípus elrejtve."
+    "typesHidden_other": "{{count}} vonaltípus elrejtve.",
+    "allPlatesTitle": "Minden tálca",
+    "platesSliced": "{{count}} tálcából {{sliced}} szeletelve",
+    "sliceAll": "Összes szeletelése"
   }
 }

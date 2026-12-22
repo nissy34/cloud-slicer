@@ -34,6 +34,10 @@
     "sendShort": "Enviar",
     "simplify": "Simplificar modelo",
     "blockedTip": "Na impressão objeto por objeto, o cabeçote bateria em um objeto: veja a mensagem ao lado deste botão",
-    "upToDateTip": "Já fatiado. Mude algo para fatiar de novo."
+    "upToDateTip": "Já fatiado. Mude algo para fatiar de novo.",
+    "sliceMenu": "Mais formas de fatiar",
+    "sliceAll": "Fatiar tudo",
+    "sliceAllTip": "Fatia, uma após a outra, as {{count}} placas ainda não fatiadas.",
+    "allSliced": "Todas as placas estão fatiadas."
   }
 }

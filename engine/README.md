@@ -3,7 +3,7 @@
 Design, rules and why: [docs/architecture/engine.md](../docs/architecture/engine.md). This page has the commands and the file list.
 
 Snapmaker Orca's `libslic3r` (upstream [Snapmaker/OrcaSlicer](https://github.com/Snapmaker/OrcaSlicer)
-v2.4.1, the `orcaslicer/` submodule; OrcaSlicer 2.4.2 is the second engine, see "Two engines") compiled to WebAssembly with Emscripten, plus a small
+v2.4.3, the `orcaslicer/` submodule; OrcaSlicer 2.5.4 is the second engine, see "Two engines") compiled to WebAssembly with Emscripten, plus a small
 embind API that drives it the way desktop Snapmaker Orca does. Everything the desktop
 slicer can slice (STL, OBJ, AMF, 3MF projects including Bambu Studio files with painted
 colours, per-part filaments, multi-plate projects, mixed filaments) goes through the
@@ -13,8 +13,8 @@ same engine code.
 
 | Path | What |
 |---|---|
-| `orcaslicer/` | Submodule pinned to the v2.4.1 tag. Never edited in place |
-| `orcaslicer-upstream/` | Upstream OrcaSlicer v2.5.0, the second engine, live beside the first and chosen per project (see "Two engines" below). Never edited in place |
+| `orcaslicer/` | Submodule pinned to the v2.4.3 tag. Never edited in place |
+| `orcaslicer-upstream/` | Upstream OrcaSlicer v2.5.4, the second engine, live beside the first and chosen per project (see "Two engines" below). Never edited in place |
 | `patches/` | Browser-only fixes, applied to copies of the touched files in the build tree |
 | `compat/` | Stand-ins for what a browser lacks: OpenSSL MD5 (on Boost), no-op STEP/SVG import when built without OCCT, thread naming |
 | `cmake/libslic3r.cmake` | Builds libslic3r from the source list in upstream's own `src/libslic3r/CMakeLists.txt` |
@@ -160,9 +160,9 @@ after an engine update, run it in `apps/web` and commit `src/lib/shared-settings
 
 ## OrcaSlicer 2.5
 
-`orcaslicer-upstream/` is pinned to the 2.5.0 beta; the app moves to it when 2.5.0 is
-stable (pull request #250 stays a draft until then; that step is a new pin plus its desktop
-download's checksum in `desktop-check/desktop.sh`). On top of Snapmaker Orca's dependencies
+`orcaslicer-upstream/` is pinned to the 2.5.4 release (2.5.0 replaced 2.4.2 in pull
+request #250; a newer 2.5 release is a new pin plus its desktop download's checksum in
+`desktop-check/desktop.sh`). On top of Snapmaker Orca's dependencies
 it needs CGAL 6.2 (`scripts/build-deps-orca.sh`, picked when the engine's own CMakeLists
 asks for CGAL 6; Boost.Interval's rounding for wasm in `compat/boost_interval_wasm.hpp`). Its
 OpenCV texture-to-colour import and Assimp glTF/GLB/FBX import are left out

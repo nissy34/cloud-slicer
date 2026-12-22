@@ -33,6 +33,10 @@
     "sendShort": "Skicka",
     "simplify": "Förenkla modellen",
     "blockedTip": "När objekten skrivs ut ett i taget skulle verktygshuvudet krocka med ett objekt: se meddelandet bredvid den här knappen",
-    "upToDateTip": "Redan beredd. Ändra något för att bereda igen."
+    "upToDateTip": "Redan beredd. Ändra något för att bereda igen.",
+    "sliceMenu": "Fler sätt att slica",
+    "sliceAll": "Slica alla",
+    "sliceAllTip": "Slicar de {{count}} plattor som inte är slicade än, en i taget.",
+    "allSliced": "Alla plattor är slicade."
   }
 }

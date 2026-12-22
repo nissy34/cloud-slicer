@@ -1,8 +1,20 @@
+SeamPlacer::init: copies of one model cast their visibility rays once.
+
+Snapmaker Orca 2.4.3 already skips an object that prints another one's
+layers (Print::process's shared object, e.g. a clone) and keeps the
+decimated occlusion mesh between objects, but every other copy still casts
+its own visibility rays, the costly part (about 2 s of CPU an object in the
+browser: a plate of 40 copies with settings of their own sat at "Generating
+G-code" for minutes). Objects with the same parts in the same places and the
+same seam position (same_seam_visibility) now share that work, kept only
+until the last one that reuses it is done, and the status says which object
+it is on.
+
 diff --git a/src/libslic3r/GCode/SeamPlacer.cpp b/src/libslic3r/GCode/SeamPlacer.cpp
-index b2b49ec..714faea 100644
+index 4fa5bb1..5629ba7 100644
 --- a/src/libslic3r/GCode/SeamPlacer.cpp
 +++ b/src/libslic3r/GCode/SeamPlacer.cpp
-@@ -1420,22 +1420,84 @@ void SeamPlacer::align_seam_points(const PrintObject *po, const SeamPlacerImpl::
+@@ -1501,42 +1501,104 @@ void SeamPlacer::align_seam_points(const PrintObject *po, const SeamPlacerImpl::
  
  }
  
@@ -35,19 +47,57 @@ index b2b49ec..714faea 100644
  void SeamPlacer::init(const Print &print, std::function<void(void)> throw_if_canceled_func) {
    using namespace SeamPlacerImpl;
    m_seam_per_object.clear();
+   OcclusionMeshCache source_mesh_cache;
  
 -  for (const PrintObject *po : print.objects()) {
-+  // cloud-slicer: an object identical to an earlier one (Print::process's
-+  // shared object, e.g. a clone) prints that object's own layers, and
-+  // place_seam looks seams up by layer->object(), so the seams it uses are
-+  // that object's: it needs none of its own. The others that share a mesh
-+  // (same_seam_visibility) cast the visibility rays once between them, the
-+  // costly part (about 2 s of CPU an object in the browser: a plate of 40
-+  // copies sat at "Generating G-code" for minutes). Each object's ray casting
-+  // is kept only until the last one that reuses it is done.
+-    throw_if_canceled_func();
+-    // Shared slicing results retain the original Layer objects and their owner.
+-    // place_seam() uses that owner as its lookup key, so an alias's seam data
+-    // would never be read. Verify the full sharing relationship before skipping
+-    // this otherwise repeated mesh/visibility/perimeter preprocessing.
+-    const PrintObject *shared_object = po->get_shared_object();
+-    if (shared_object != nullptr && shared_object != po && po->layer_count() > 0 &&
+-        std::find(print.objects().begin(), print.objects().end(), shared_object) != print.objects().end() &&
+-        po->layer_count() == shared_object->layer_count()) {
+-      bool shares_all_layers = true;
+-      for (size_t layer_idx = 0; layer_idx < po->layer_count(); ++layer_idx) {
+-        const Layer *layer = po->get_layer(layer_idx);
+-        if (layer != shared_object->get_layer(layer_idx) || layer->object() != shared_object) {
+-          shares_all_layers = false;
+-          break;
++  auto prints_shared_layers = [&](const PrintObject *po) {
++      // Shared slicing results retain the original Layer objects and their owner.
++      // place_seam() uses that owner as its lookup key, so an alias's seam data
++      // would never be read. Verify the full sharing relationship before skipping
++      // this otherwise repeated mesh/visibility/perimeter preprocessing.
++      const PrintObject *shared_object = po->get_shared_object();
++      if (shared_object != nullptr && shared_object != po && po->layer_count() > 0 &&
++          std::find(print.objects().begin(), print.objects().end(), shared_object) != print.objects().end() &&
++          po->layer_count() == shared_object->layer_count()) {
++        bool shares_all_layers = true;
++        for (size_t layer_idx = 0; layer_idx < po->layer_count(); ++layer_idx) {
++          const Layer *layer = po->get_layer(layer_idx);
++          if (layer != shared_object->get_layer(layer_idx) || layer->object() != shared_object) {
++            shares_all_layers = false;
++            break;
++          }
+         }
++        if (shares_all_layers)
++          return true;
+       }
+-      if (shares_all_layers)
+-        continue;
+-    }
++      return false;
++  };
++  // cloud-slicer: the others that share a mesh (same_seam_visibility) cast the
++  // visibility rays once between them, the costly part (about 2 s of CPU an
++  // object in the browser: a plate of 40 copies sat at "Generating G-code" for
++  // minutes). Each object's ray casting is kept only until the last one that
++  // reuses it is done.
 +  std::vector<const PrintObject*> objects;
 +  for (const PrintObject *po : print.objects())
-+    if (po->layer_count() == 0 || po->layers()[0]->object() == po)
++    if (!prints_shared_layers(po))
 +      objects.push_back(po);
 +  auto needs_visibility = [](SeamPosition p) { return p == spAligned || p == spNearest || p == spAlignedBack; };
 +  auto shareable = [&](const PrintObject *po) {
@@ -67,7 +117,7 @@ index b2b49ec..714faea 100644
 +
 +  for (size_t object_idx = 0; object_idx < objects.size(); ++object_idx) {
 +    const PrintObject *po = objects[object_idx];
-     throw_if_canceled_func();
++    throw_if_canceled_func();
 +    // cloud-slicer: seconds an object in the browser, so say how far it got.
 +    print.set_status(80, "Generating G-code: placing seams, object " + std::to_string(object_idx + 1) + " of "
 +                             + std::to_string(objects.size()));
@@ -79,21 +129,21 @@ index b2b49ec..714faea 100644
 -      gather_enforcers_blockers(global_model_info, po);
 -      throw_if_canceled_func();
 -      if (configured_seam_preference == spAligned || configured_seam_preference == spNearest || configured_seam_preference == spAlignedBack) {
--        compute_global_occlusion(global_model_info, po, throw_if_canceled_func, configured_seam_preference);
+-        compute_global_occlusion(global_model_info, po, throw_if_canceled_func, configured_seam_preference, source_mesh_cache);
 +      std::unique_ptr<GlobalModelInfo> own;
 +      if (visibility_from[object_idx] < 0) {
 +        own = std::make_unique<GlobalModelInfo>();
 +        gather_enforcers_blockers(*own, po);
 +        throw_if_canceled_func();
 +        if (configured_seam_preference == spAligned || configured_seam_preference == spNearest || configured_seam_preference == spAlignedBack) {
-+          compute_global_occlusion(*own, po, throw_if_canceled_func, configured_seam_preference);
++          compute_global_occlusion(*own, po, throw_if_canceled_func, configured_seam_preference, source_mesh_cache);
 +        }
        }
 +      const GlobalModelInfo &global_model_info = own ? *own : *kept[visibility_from[object_idx]];
        throw_if_canceled_func();
        BOOST_LOG_TRIVIAL(debug)
            << "SeamPlacer: gather_seam_candidates: start";
-@@ -1450,6 +1512,10 @@ void SeamPlacer::init(const Print &print, std::function<void(void)> throw_if_can
+@@ -1551,6 +1613,10 @@ void SeamPlacer::init(const Print &print, std::function<void(void)> throw_if_can
          BOOST_LOG_TRIVIAL(debug)
              << "SeamPlacer: calculate_candidates_visibility : end";
        }

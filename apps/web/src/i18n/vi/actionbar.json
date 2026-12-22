@@ -32,6 +32,10 @@
     "sendShort": "Gửi",
     "simplify": "Đơn giản hóa mô hình",
     "blockedTip": "Khi in từng vật thể một, đầu in sẽ va vào một vật thể: xem thông báo bên cạnh nút này",
-    "upToDateTip": "Đã slice rồi. Thay đổi gì đó để slice lại."
+    "upToDateTip": "Đã slice rồi. Thay đổi gì đó để slice lại.",
+    "sliceMenu": "Thêm cách cắt lớp",
+    "sliceAll": "Cắt lớp tất cả",
+    "sliceAllTip": "Lần lượt cắt lớp {{count}} bàn chưa được cắt lớp.",
+    "allSliced": "Tất cả các bàn đã được cắt lớp."
   }
 }
