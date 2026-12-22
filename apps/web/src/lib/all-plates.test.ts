@@ -31,5 +31,10 @@ describe('all plates', () => {
     // A plate sliced without a cost leaves the total unknown.
     expect(allPlates(project, { 0: result(1, undefined, {}), 1: result(1, 1, {}) }).cost).toBeUndefined();
     expect(platesToSlice(allPlates(project, { 1: result(1, 1, {}) }))).toEqual([0]);
+    // A slice missing a newer pause or colour change is sliced again and not added up.
+    const old = allPlates(project, { 0: { ...result(600, 1, {}), outdated: true }, 1: result(300, 1, {}) });
+    expect(old.sliced).toEqual([1]);
+    expect(old.seconds).toBe(300);
+    expect(platesToSlice(old)).toEqual([0]);
   });
 });

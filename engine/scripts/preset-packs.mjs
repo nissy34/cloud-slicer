@@ -32,12 +32,14 @@ export const OWN_PRESETS = 'submodules/Profiles';
  */
 export function ownPresetsDir(engineDir) {
   const dir = join(engineDir, OWN_PRESETS);
-  if (existsSync(join(dir, 'Snapmaker.json'))) return dir;
+  const have = existsSync(join(dir, 'Snapmaker.json'));
   // Its own repository only: a git command in a folder without one would act on ours.
-  if (!existsSync(join(engineDir, '.git'))) return '';
+  if (!existsSync(join(engineDir, '.git'))) return have ? dir : '';
   const git = (args, cwd = engineDir) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   const sha = git(['ls-tree', 'HEAD', OWN_PRESETS]).split(/\s+/)[2];
   if (!sha) return '';
+  // A checkout from an older engine pin is fetched again at the new one.
+  if (have && existsSync(join(dir, '.git')) && git(['rev-parse', 'HEAD'], dir) === sha) return dir;
   const modules = git(['show', 'HEAD:.gitmodules']);
   const section = modules.split(/^\[submodule /m).find((s) => s.startsWith(`"${OWN_PRESETS}"`)) ?? '';
   const url = /^\s*url\s*=\s*(\S+)/m.exec(section)?.[1];

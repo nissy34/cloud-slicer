@@ -111,6 +111,22 @@ try {
     expect(await page.getByRole('menuitem', { name: 'Slice all' }).isDisabled(), 'Slice all is off with every plate sliced');
     await page.keyboard.press('Escape');
 
+    // Slicing one plate after the totals shows that plate, not the totals.
+    await all.click();
+    await card.waitFor();
+    await page.getByRole('tab', { name: 'Prepare' }).click();
+    // A change (another model) makes the plates need slicing again.
+    await page.getByTestId('model-input').setInputFiles(tetrahedron);
+    await page.getByText('Ready to slice').waitFor({ timeout: 60000 });
+    await bar.getByRole('button', { name: /^Slice plate/ }).click();
+    await page.getByTestId('total-time').waitFor({ timeout: 120000 }).catch(() => {});
+    if (!(await page.getByTestId('total-time').isVisible())) {
+      const show = page.getByRole('button', { name: 'Show colour key' });
+      if (await show.isVisible()) await show.click();
+    }
+    expect(await page.getByTestId('total-time').isVisible().catch(() => false), 'slicing one plate after All plates shows the totals instead of that plate');
+    expect(!(await card.isVisible()), 'All plates card still shown after slicing one plate');
+
     await page.close();
   }
 } finally {

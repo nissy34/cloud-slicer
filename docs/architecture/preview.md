@@ -68,7 +68,9 @@ come from the statistics Orca writes at the end of the file. The engine's own
   Slice all, as desktop's item does. Slice all (also in the Slice button's arrow menu,
   desktop's Slice menu) shows each unsliced plate in turn and slices it (its pictures come
   from the view), stops at a failed or cancelled plate, and ends on the totals. Empty
-  plates and objects off every plate don't count.
+  plates and objects off every plate don't count; a slice missing newer pauses or colour
+  changes (`outdated`) counts as unsliced. Slicing one plate, or "Plate N sliced · View",
+  shows that plate instead of the totals.
 - Unsliced plate: the models come from the same preview mesh Prepare draws (only the shown
   plate), see-through with no depth writes. The line's Slice button is hidden on a phone,
   where the Slice bar sits right under the 3D view. An empty plate, or no project, still

@@ -13,7 +13,7 @@ export type FilamentParts = Record<string, Partial<Record<FilamentPart, Use>>>;
 export interface AllPlates {
   /** Plates with objects to print (desktop's non-empty plates). */
   plates: number[];
-  /** Those of them sliced now. */
+  /** Those of them sliced now (a slice missing newer pauses or colour changes doesn't count). */
   sliced: number[];
   /** Each filament's use over every sliced plate (1-based keys, like a slice's filamentParts). */
   parts: FilamentParts;
@@ -26,9 +26,9 @@ export interface AllPlates {
 export const showAllPlates = (project: Pick<ProjectInfo, 'plates' | 'objects'> | null | undefined): boolean =>
   !!project && project.plates.filter((p) => printedObjects(project, p.index).length > 0).length > 1;
 
-export function allPlates(project: Pick<ProjectInfo, 'plates' | 'objects'> | null | undefined, slices: Record<number, { result: SliceResult } | undefined>): AllPlates {
+export function allPlates(project: Pick<ProjectInfo, 'plates' | 'objects'> | null | undefined, slices: Record<number, { result: SliceResult; outdated?: boolean } | undefined>): AllPlates {
   const plates = (project?.plates ?? []).map((p) => p.index).filter((p) => printedObjects(project, p).length > 0);
-  const sliced = plates.filter((p) => slices[p]);
+  const sliced = plates.filter((p) => slices[p] && !slices[p]!.outdated);
   const parts: FilamentParts = {};
   let seconds = 0;
   let cost: number | undefined = 0;

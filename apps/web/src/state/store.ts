@@ -568,6 +568,8 @@ let plateDeleted: (plate: number, before: number) => void = () => {};
 export const onPlateDeleted = (fn: typeof plateDeleted) => void (plateDeleted = fn);
 /** Each Slice all; a newer one (or a plate picked meanwhile) ends the older. */
 let sliceAllRun = 0;
+// True while Slice all slices a plate: any other slice shows that plate, not the totals.
+let slicingAll = false;
 /** Counts slices started and stopped; a slice whose number is no longer current is dropped. */
 let sliceRun = 0;
 /**
@@ -2085,13 +2087,19 @@ export const useSlicer = create<SlicerState>((set, get) => {
         if (run !== sliceAllRun || !get().allPlatesShown) return;
         // A plate slices as the shown one (its pictures come from the view).
         if (get().plate !== p) await get().setPlate(p);
-        await get().slice();
+        slicingAll = true;
+        try {
+          await get().slice();
+        } finally {
+          slicingAll = false;
+        }
         // A failed or cancelled plate stops it, as on desktop.
         if (!get().slices[p]) return;
       }
       if (run === sliceAllRun) get().setTab('preview');
     },
     async viewSlice(plate) {
+      set({ allPlatesShown: false });
       const shown = get().setPlate(plate);
       get().setTab('preview');
       await shown;
@@ -2712,6 +2720,7 @@ export const useSlicer = create<SlicerState>((set, get) => {
     async slice() {
       const { project, plate } = get();
       if (!project?.objects.length) return;
+      if (!slicingAll) set({ allPlatesShown: false });
       // Like desktop, an object over the plate's edge has to be moved first.
       if (objectsOutside(get().preview ?? { positions: new Float32Array(), partList: new Int32Array() }, configBounds()).length) return fail(new Error(OBJECT_CLASHED));
       // Desktop refuses to slice a mix of materials that can't be mixed.
